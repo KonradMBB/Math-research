@@ -157,8 +157,6 @@ export function windingCount(phases, mode = 'forward') {
   return W;
 }
 
-/** R = Δφ / (1 − φ) for one step (working definition, see page). */
-export const Rvalue = (phi, dphi) => dphi / (1 - phi);
 
 // ---------- logs and the torus ----------
 
@@ -245,4 +243,70 @@ export function orbitMinus(n, maxSteps = 10000) {
   }
   const cyc = orbit.slice(seen.get(x) ?? orbit.length);
   return { orbit, cycleMin: cyc.length ? Math.min(...cyc) : null };
+}
+
+// ---------- the Collatz Sun (odd-only paths from starts n ≡ 3 mod 6) ----------
+
+/** Entry routes into 1: the two odd numbers before 5. Index 0 = other. */
+export const ROUTES = [null, [17, 13], [35, 53], [151, 227], [605, 227], [1205, 113], [1109, 13]];
+const SAFE = 2 ** 53 / 3;
+
+/**
+ * Odd-only path x -> (3x+1)/2^v from n to 1.
+ * Returns s (3x+1 steps), h (halvings), W = h - s - floor(log2 n), C = sum log2(1 + 1/(3x)),
+ * route (index into ROUTES), jumps (forward jumps of φ₂, only if withJumps), big (BigInt was needed).
+ */
+export function oddPath(n, withJumps = false) {
+  if (typeof n === 'bigint' || n > SAFE) return oddPathBig(big(n), withJumps);
+  let x = n, s = 0, h = 0, C = 0, a = 0, b = 0, route = 0;
+  const jumps = withJumps ? [] : null;
+  while (x !== 1) {
+    if (x > SAFE) return oddPathBig(big(n), withJumps);
+    if (x === 5) route = routeIndex(a, b);
+    C += Math.log2(1 + 1 / (3 * x));
+    let y = 3 * x + 1; s++;
+    while (y % 2 === 0) { y /= 2; h++; }
+    if (withJumps) jumps.push(jumpFwd(phi2Num(x), phi2Num(y)));
+    a = b; b = x; x = y;
+  }
+  return { s, h, W: h - s - k2(n), C, route, jumps, big: false };
+}
+
+function oddPathBig(n, withJumps) {
+  let x = n, s = 0, h = 0, C = 0, a = 0, b = 0, route = 0;
+  const jumps = withJumps ? [] : null;
+  while (x !== 1n) {
+    if (x === 5n) route = routeIndex(a, b);
+    C += Math.log2(1 + 2 ** -(log2Big(3n * x)));
+    let y = 3n * x + 1n; s++;
+    while ((y & 1n) === 0n) { y >>= 1n; h++; }
+    if (withJumps) jumps.push(jumpFwd(phi2(x), phi2(y)));
+    a = b; b = x < 1000000n ? Number(x) : -1; x = y;
+  }
+  return { s, h, W: h - s - k2(n), C, route, jumps, big: true };
+}
+
+function routeIndex(a, b) {
+  for (let i = 1; i < ROUTES.length; i++) if (ROUTES[i][0] === a && ROUTES[i][1] === b) return i;
+  return 0;
+}
+
+/**
+ * Sun data for starts n = 6i + 3, i in [i0, i1).
+ * mu: {log2 n} quantised to Uint16 (65536 steps); W, s: Uint16; route: Uint8.
+ * (m = 2^mu - 1 is the linear mantissa, so it need not be stored.)
+ */
+export function sunBatch(i0, i1, onProgress) {
+  const N = i1 - i0;
+  const mu = new Uint16Array(N), W = new Uint16Array(N), s = new Uint16Array(N), route = new Uint8Array(N);
+  let nBig = 0;
+  for (let j = 0; j < N; j++) {
+    const n = 6 * (i0 + j) + 3;
+    const p = oddPath(n);
+    mu[j] = Math.min(65535, Math.floor(frac(Math.log2(n)) * 65536));
+    W[j] = p.W; s[j] = p.s; route[j] = p.route;
+    if (p.big) nBig++;
+    if (onProgress && (j & 65535) === 65535) onProgress(j + 1);
+  }
+  return { mu, W, s, route, nBig };
 }

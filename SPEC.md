@@ -110,3 +110,5 @@ Backend, konta, komentarze, analityka, zewnętrzne biblioteki i fonty, tryb ciem
 **R(n) (Konrad nie ma dokładnej definicji):** propozycja: usunąć wykres R i akapit R z widżetu C oraz punkt 4 z Open questions; zostaje panel z histogramami W i W_G. Kod `Rvalue` usuwam razem z panelem.
 
 **Gotowe, gdy:** testy przechodzą; widżet E działa dla 30 tys. i 1 mln bez zawieszenia (20 mln z paskiem), na komputerze i telefonie, zero błędów w konsoli; modele A i B obok prawdziwego słońca; oba nowe punkty w Open questions.
+
+**Zrobione (2026-12-10).** Odstępstwa od promptu: (1) skoki nie zawsze mieszczą się w [1/2, 2/3]: górna granica to 2/3 + 1/(3·2^k), przekraczają ją tylko liczby 1010…1₂ (3, 5, 11, 21, 43, …); tak to opisano i przetestowano. (2) W jest całkowite, więc przy promieniu W końce leżą na okręgach; falbanki widać jako łuki na kolejnych okręgach. (3) Panel R usunięty z widżetu C (bez definicji R(n)). Pomiary w Chrome: 1 mln startów ≈ 0,8 s, 20 mln ≈ 14 s; do 1,2·10⁸ żadna ścieżka nie przekroczyła 2^53/3, ale przełącznik na BigInt jest i ma test.
