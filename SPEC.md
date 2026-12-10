@@ -83,3 +83,10 @@ Sprawdzają dla wielu n (losowe do 10^6 i kilka BigInt ~10^30):
 ## 7. Czego nie robię
 
 Backend, konta, komentarze, analityka, zewnętrzne biblioteki i fonty, tryb ciemny, tłumaczenie na polski.
+
+## 8. Zmiany w trakcie budowy (po akceptacji)
+
+- Numer nawoju na zwykłym zegarze ma wzór **W = E − O − k₂(n)** (krok 3x+1 dokłada 1 albo 2 bity i zawija przez 12 dokładnie przy 2). Trafił do TRIVIAL i do testów. Jako OPEN zostaje nawój Graya W_G (empirycznie W_G ≈ −0,09·O, korelacja ≈ −0,89, ale to nie jest funkcja O).
+- R(n): przy roboczej definicji punkty (φ, Δφ) leżą na dwóch prostych Δφ ≈ (1+φ)/2 i (3−φ)/4, co jest trywialne. Efektu „proste przez (1, 0)” to nie odtwarza, więc na stronie panel ma status placeholder, a w Open questions jest pytanie o dokładną definicję.
+- Wieża parzystości przybliża oś x do zakresu φ₂ pokrytego przez wybrane n.
+- Linki KNOWN zweryfikowano wyszukiwarką; z maszyny budującej nie dało się ich otworzyć (sieć zablokowana).

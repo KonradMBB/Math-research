@@ -1,0 +1,159 @@
+// Run with: node --test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from '../js/collatz.js';
+
+// deterministic sample: small n, random n up to 1e6, and a few huge BigInts
+let seed = 12345;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const SAMPLE = [];
+for (let n = 1; n <= 300; n++) SAMPLE.push(BigInt(n));
+for (let i = 0; i < 300; i++) SAMPLE.push(BigInt(1 + Math.floor(rnd() * 1e6)));
+SAMPLE.push(10n ** 30n + 7n, 2n ** 100n - 1n, 3n ** 70n + 1n, 123456789012345678901234567890n);
+
+test('k2 and k3 are floor logs', () => {
+  for (const n of SAMPLE) {
+    const k = C.k2(n);
+    assert.ok((1n << BigInt(k)) <= n && n < (1n << BigInt(k + 1)), `k2(${n})`);
+    const { k: t, p } = C.k3(n);
+    assert.equal(p, 3n ** BigInt(t));
+    assert.ok(p <= n && n < 3n * p, `k3(${n})`);
+  }
+});
+
+test('TRIVIAL: φ₂(2n) = φ₂(n)', () => {
+  for (const n of SAMPLE) assert.ok(C.fracEq(C.phi2Exact(2n * n), C.phi2Exact(n)), `n=${n}`);
+});
+
+test('TRIVIAL: φ₃(3n) = φ₃(n) (same first digit too)', () => {
+  for (const n of SAMPLE) {
+    const a = C.phi3Exact(3n * n), b = C.phi3Exact(n);
+    assert.ok(C.fracEq(a, b), `n=${n}`);
+    assert.equal(a.lead, b.lead);
+  }
+});
+
+test('TRIVIAL: φ₃(3n+1) = φ₃(n) + 1/3^(k₃+1), exactly', () => {
+  for (const n of SAMPLE) {
+    const a = C.phi3Exact(3n * n + 1n), b = C.phi3Exact(n);
+    const pk1 = 3n ** BigInt(b.k + 1);
+    // b.num/b.den + 1/pk1 = (3 b.num + 1)/pk1
+    assert.ok(C.fracEq(a, { num: 3n * b.num + 1n, den: pk1 }), `n=${n}`);
+  }
+});
+
+test('TRIVIAL: odd numbers in [2^k, 2^(k+1)) are exactly the new dyadic points of level k', () => {
+  for (let k = 1; k <= 14; k++) {
+    const lo = 1 << k, seen = new Set();
+    for (let n = lo; n < 2 * lo; n++) {
+      const f = C.phi2Exact(n);
+      // reduced denominator is 2^k  <=>  numerator is odd  <=>  n odd
+      assert.equal((f.num & 1n) === 1n, n % 2 === 1, `n=${n}`);
+      if (n % 2) seen.add(Number(f.num));
+    }
+    assert.equal(seen.size, lo / 2); // all 2^(k-1) odd numerators appear once
+  }
+});
+
+test('TRIVIAL: 1/2 + 1/4 + … + 1/2^k = (2^k − 1)/2^k, and it is φ₂(2^(k+1) − 1)', () => {
+  for (let k = 1; k <= 60; k++) {
+    const D = 1n << BigInt(k);
+    let s = 0n;
+    for (let j = 1; j <= k; j++) s += D >> BigInt(j);
+    assert.equal(s, D - 1n);
+    assert.ok(C.fracEq(C.phi2Exact((1n << BigInt(k + 1)) - 1n), { num: D - 1n, den: D }));
+  }
+});
+
+test('TRIVIAL: torus step = constant vector + correction, correction < 1/(3n ln 2)', () => {
+  const wrap = (x) => x - Math.round(x);
+  for (let n = 1; n <= 20000; n += 2) {
+    const [a1, b1] = C.torusPoint(n), [a2, b2] = C.torusPoint(3 * n + 1);
+    const [c1, c2] = C.torusConst(true), [e1, e2] = C.torusCorrection(n);
+    assert.ok(Math.abs(wrap(a2 - a1 - c1 - e1)) < 1e-9, `n=${n}`);
+    assert.ok(Math.abs(wrap(b2 - b1 - c2 - e2)) < 1e-9, `n=${n}`);
+    assert.ok(e1 > 0 && e1 < 1 / (3 * n * Math.LN2));
+  }
+  for (let n = 2; n <= 20000; n += 2) {
+    const [a1, b1] = C.torusPoint(n), [a2, b2] = C.torusPoint(n / 2);
+    const [c1, c2] = C.torusConst(false);
+    assert.ok(Math.abs(wrap(a2 - a1 - c1)) < 1e-9 && Math.abs(wrap(b2 - b1 - c2)) < 1e-9, `n=${n}`);
+  }
+});
+
+test('TRIVIAL: winding invariant (telescoping) holds exactly, forward and signed, binary and Gray', () => {
+  const ns = [...SAMPLE.slice(0, 400), 27n, 97n, 871n, 837799n, 2n ** 100n - 1n];
+  for (const n of ns) {
+    const tr = C.trajectory(n);
+    for (const [fn, mode] of [[C.phi2Exact, 'forward'], [C.phi2Exact, 'signed'], [C.phiGExact, 'forward'], [C.phiGExact, 'signed']]) {
+      const r = C.windingExact(tr, fn, mode);
+      assert.ok(r.ok, `n=${n} ${mode}`);
+    }
+  }
+});
+
+test('winding by counting wraps equals the exact winding number', () => {
+  for (let n = 1; n <= 3000; n++) {
+    const tr = C.trajectoryNum(n), trB = C.trajectory(n);
+    assert.equal(C.windingCount(tr.map(C.phi2Num), 'forward'), C.windingExact(trB, C.phi2Exact, 'forward').W, `n=${n}`);
+    assert.equal(C.windingCount(tr.map(C.phiGNum), 'signed'), C.windingExact(trB, C.phiGExact, 'signed').W, `n=${n}`);
+  }
+});
+
+test('Number and BigInt versions agree', () => {
+  for (let n = 1; n <= 5000; n++) {
+    assert.equal(C.phi2Num(n), C.phi2(n));
+    assert.equal(C.phiGNum(n), C.phiG(n));
+  }
+  assert.deepEqual(C.trajectoryNum(837799).map(BigInt), C.trajectory(837799n));
+});
+
+test('known trajectory lengths', () => {
+  assert.equal(C.trajectory(27n).length - 1, 111);
+  assert.equal(C.trajectory(97n).length - 1, 118);
+  assert.equal(C.trajectory(837799n).length - 1, 524);
+  assert.equal(C.trajectory(1n).length - 1, 0);
+});
+
+test('φ_G permutes the points of each level', () => {
+  for (let k = 0; k <= 12; k++) {
+    const set = new Set();
+    for (let n = 1 << k; n < 2 << k; n++) set.add(Number(C.phiGExact(n).num));
+    assert.equal(set.size, 1 << k);
+  }
+});
+
+test('clock builder presets reproduce φ₂, φ₃ (with layers) and φ_G', () => {
+  for (const n of SAMPLE) {
+    assert.ok(C.fracEq(C.builderExact(n, C.PRESETS.binary), C.phi2Exact(n)), `binary n=${n}`);
+    const t = C.builderExact(n, C.PRESETS.ternary), p3 = C.phi3Exact(n);
+    assert.ok(C.fracEq(t, p3), `ternary n=${n}`);
+    assert.equal(t.layer + 1, p3.lead);
+    assert.ok(C.fracEq(C.builderExact(n, C.PRESETS.gray), C.phiGExact(n)), `gray n=${n}`);
+  }
+});
+
+test('clock builder: rule 2-3-2-3 does not see ×6 (and does see ×2)', () => {
+  let diff2 = 0;
+  for (const n of SAMPLE) {
+    const a = C.builderExact(6n * n, C.PRESETS['2-3-2-3']), b = C.builderExact(n, C.PRESETS['2-3-2-3']);
+    assert.ok(C.fracEq(a, b) && a.layer === b.layer, `n=${n}`);
+    if (!C.fracEq(C.builderExact(2n * n, C.PRESETS['2-3-2-3']), b)) diff2++;
+  }
+  assert.ok(diff2 > 0);
+});
+
+test('parseN', () => {
+  assert.equal(C.parseN('27'), 27n);
+  assert.equal(C.parseN('1e6'), 1000000n);
+  assert.equal(C.parseN('2^10+1'), 1025n);
+  assert.equal(C.parseN('1 000'), 1000n);
+  assert.equal(C.parseN('0'), null);
+  assert.equal(C.parseN('abc'), null);
+});
+
+test('3x−1 orbits end in the known cycles 1, 5, 17', () => {
+  const mins = new Set();
+  for (let n = 1; n <= 2000; n++) mins.add(C.orbitMinus(n).cycleMin);
+  assert.deepEqual([...mins].sort((a, b) => a - b), [1, 5, 17]);
+});

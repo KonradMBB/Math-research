@@ -1,0 +1,248 @@
+// Pure math for "Collatz on the Cylinder". No DOM. Works in browsers and in Node.
+// Exact values use BigInt. Phases are dyadic (or triadic) fractions {num, den}.
+
+const LOG2_3 = Math.log2(3);
+export const CONST = { LOG2_3, LOG3_2: 1 / LOG2_3 };
+
+export const big = (n) => (typeof n === 'bigint' ? n : BigInt(n));
+
+/** Parse user input like "27", "1e6", "2^40+1", "1 000 000" into a positive BigInt, or null. */
+export function parseN(str) {
+  if (typeof str === 'bigint') return str > 0n ? str : null;
+  const s = String(str).replace(/[\s_,]/g, '');
+  let m;
+  if (/^\d+$/.test(s)) return BigInt(s) > 0n ? BigInt(s) : null;
+  if ((m = s.match(/^(\d+)e(\d+)$/i))) return BigInt(m[1]) * 10n ** BigInt(m[2]) || null;
+  if ((m = s.match(/^(\d+)\^(\d+)([+-]\d+)?$/))) {
+    const v = BigInt(m[1]) ** BigInt(m[2]) + (m[3] ? BigInt(m[3]) : 0n);
+    return v > 0n ? v : null;
+  }
+  return null;
+}
+
+/** floor(log2 n) for BigInt n >= 1. */
+export function k2(n) {
+  n = big(n);
+  if (n < 4294967296n) return 31 - Math.clz32(Number(n));
+  return n.toString(2).length - 1;
+}
+
+/** floor(log3 n) and 3^k for BigInt n >= 1. */
+export function k3(n) {
+  n = big(n);
+  let k = 0, p = 1n;
+  while (p * 3n <= n) { p *= 3n; k++; }
+  return { k, p };
+}
+
+/** Convert a fraction num/den (BigInt, 0 <= num < den) to a float in [0,1). */
+export function toFloat(num, den) {
+  const L = den.toString(2).length;
+  if (L > 60) { const s = BigInt(L - 60); num >>= s; den >>= s; }
+  return Number(num) / Number(den);
+}
+
+// ---------- the binary cylinder ----------
+
+/** φ₂(n) = (n − 2^k)/2^k, exact. */
+export function phi2Exact(n) {
+  n = big(n);
+  const k = k2(n), den = 1n << BigInt(k);
+  return { num: n - den, den, k };
+}
+export const phi2 = (n) => { const f = phi2Exact(n); return toFloat(f.num, f.den); };
+
+/** Gray code of a BigInt (or Number) t. */
+export const gray = (t) => (typeof t === 'bigint' ? t ^ (t >> 1n) : t ^ (t >>> 1));
+
+/** φ_G(n) = gray(n − 2^k)/2^k, exact. */
+export function phiGExact(n) {
+  const f = phi2Exact(n);
+  return { num: gray(f.num), den: f.den, k: f.k };
+}
+export const phiG = (n) => { const f = phiGExact(n); return toFloat(f.num, f.den); };
+
+// ---------- the ternary clock ----------
+
+/** φ₃(n) = frac(n/3^k₃), exact; lead = first ternary digit (1 or 2). */
+export function phi3Exact(n) {
+  n = big(n);
+  const { k, p } = k3(n);
+  return { num: n % p, den: p, k, lead: Number(n / p) };
+}
+export const phi3 = (n) => { const f = phi3Exact(n); return toFloat(f.num, f.den); };
+
+// ---------- trajectories ----------
+
+/** Full 3x+1 trajectory (no shortcut) from n down to 1, as BigInt array. */
+export function trajectory(n, maxSteps = 100000) {
+  let x = big(n);
+  const out = [x];
+  while (x !== 1n && out.length <= maxSteps) {
+    x = (x & 1n) ? 3n * x + 1n : x >> 1n;
+    out.push(x);
+  }
+  return out;
+}
+
+/** Fast Number trajectory (safe while all values < 2^53; fine for n <= 1e7). */
+export function trajectoryNum(n, maxSteps = 100000) {
+  const out = [n];
+  let x = n;
+  while (x !== 1 && out.length <= maxSteps) {
+    x = x % 2 ? 3 * x + 1 : x / 2;
+    out.push(x);
+  }
+  return out;
+}
+
+/** Number version of φ₂ (exact for integers < 2^53). */
+export function phi2Num(x) {
+  let p = 1;
+  while (p * 2 <= x) p *= 2;
+  return (x - p) / p;
+}
+export function phiGNum(x) {
+  let p = 1, k = 0;
+  while (p * 2 <= x) { p *= 2; k++; }
+  const t = x - p;
+  // gray for t up to 2^53: use BigInt only when needed
+  const g = t < 2 ** 31 ? gray(t) : Number(gray(BigInt(t)));
+  return g / p;
+}
+
+// ---------- jumps and winding numbers ----------
+
+/** Forward jump (b − a) mod 1 in [0,1). */
+export const jumpFwd = (a, b) => { const d = b - a; return d < 0 ? d + 1 : d; };
+/** Shortest signed jump in (−1/2, 1/2]. */
+export const jumpSigned = (a, b) => { let d = b - a; if (d > 0.5) d -= 1; else if (d <= -0.5) d += 1; return d; };
+
+/**
+ * Exact winding check on a BigInt trajectory.
+ * phaseFn: phi2Exact or phiGExact. mode: 'forward' or 'signed'.
+ * Returns {W, start, sumJumps, ok} where start + sumJumps = W must be an integer.
+ * All arithmetic is exact over the common denominator 2^K.
+ */
+export function windingExact(traj, phaseFn = phi2Exact, mode = 'forward') {
+  const ph = traj.map(phaseFn);
+  const K = BigInt(Math.max(...ph.map((p) => p.k)));
+  const D = 1n << K;
+  const nums = ph.map((p) => p.num << (K - BigInt(p.k))); // numerators over D
+  let sum = 0n;
+  const half = D >> 1n;
+  for (let i = 0; i + 1 < nums.length; i++) {
+    let d = nums[i + 1] - nums[i];
+    if (mode === 'forward') { if (d < 0n) d += D; }
+    else { if (d > half) d -= D; else if (d <= -half) d += D; }
+    sum += d;
+  }
+  const total = nums[0] + sum;
+  const ok = total % D === 0n;
+  return { W: ok ? Number(total / D) : null, startNum: nums[0], sumNum: sum, den: D, ok };
+}
+
+/**
+ * Winding number by counting wraps (exact, Numbers). For a trajectory ending at 1 (φ = 0):
+ * forward: W = number of steps where φ goes "backwards" (wraps past 12 o'clock);
+ * signed:  W = #(d <= −1/2) − #(d > 1/2), d = φ_next − φ.
+ */
+export function windingCount(phases, mode = 'forward') {
+  let W = 0;
+  for (let i = 0; i + 1 < phases.length; i++) {
+    const d = phases[i + 1] - phases[i];
+    if (mode === 'forward') { if (d < 0) W++; }
+    else { if (d > 0.5) W--; else if (d <= -0.5) W++; }
+  }
+  return W;
+}
+
+/** R = Δφ / (1 − φ) for one step (working definition, see page). */
+export const Rvalue = (phi, dphi) => dphi / (1 - phi);
+
+// ---------- logs and the torus ----------
+
+/** log2 of a BigInt or Number, accurate also for huge BigInts. */
+export function log2Big(n) {
+  if (typeof n === 'number') return Math.log2(n);
+  if (n < 9007199254740992n) return Math.log2(Number(n));
+  const L = n.toString(2).length;
+  const s = L - 60;
+  return s + Math.log2(Number(n >> BigInt(s)));
+}
+export const frac = (x) => x - Math.floor(x);
+/** Torus point ({log2 n}, {log3 n}). */
+export function torusPoint(n) {
+  const l2 = log2Big(n);
+  return [frac(l2), frac(l2 / LOG2_3)];
+}
+/** Constant part of a step: odd (3x+1) → (log2 3, 1) mod 1; even (/2) → (−1, −log3 2) mod 1. */
+export function torusConst(odd) {
+  return odd ? [frac(LOG2_3), 0] : [0, frac(-1 / LOG2_3)];
+}
+/** Correction of a 3x+1 step at x: (log2(1+1/(3x)), log3(1+1/(3x))). Zero for even steps. */
+export function torusCorrection(x) {
+  const inv = typeof x === 'bigint' ? 1 / (3 * Math.exp(Math.log(2) * log2Big(x))) : 1 / (3 * x);
+  const l = Math.log1p(inv);
+  return [l / Math.LN2, l / Math.log(3)];
+}
+
+// ---------- the clock builder ----------
+
+/**
+ * A rule is an array of levels {d, dir}; d = number of slots per arc (points inserted = d − 1),
+ * dir ∈ 'cw' | 'ccw' | 'alt'. The list repeats periodically.
+ * B_0 = 1, B_L = d_1⋯d_L. Level L holds n ∈ [B_L, B_{L+1}).
+ * r = (n − B_L) mod B_L is written in mixed radix (d_1 … d_L), most significant first;
+ * digit j is reversed (d_j − 1 − a_j) if dir = 'ccw', or if dir = 'alt' and the parent digit a_{j−1} is odd.
+ * position = Σ a'_j / (d_1⋯d_j); layer = ⌊(n − B_L)/B_L⌋.
+ */
+export function builderExact(n, rule) {
+  n = big(n);
+  const dAt = (j) => rule[(j - 1) % rule.length]; // level j >= 1
+  let L = 0, B = 1n;
+  while (B * BigInt(dAt(L + 1).d) <= n) { B *= BigInt(dAt(L + 1).d); L++; }
+  const t = n - B;
+  const layer = Number(t / B);
+  let r = t % B;
+  const digits = new Array(L);
+  for (let j = L; j >= 1; j--) { const d = BigInt(dAt(j).d); digits[j - 1] = r % d; r /= d; }
+  let num = 0n, scale = B;
+  for (let j = 1; j <= L; j++) {
+    const { d, dir } = dAt(j);
+    const D = BigInt(d);
+    let a = digits[j - 1];
+    const rev = dir === 'ccw' || (dir === 'alt' && j > 1 && (digits[j - 2] & 1n) === 1n);
+    if (rev) a = D - 1n - a;
+    scale /= D;
+    num += a * scale;
+  }
+  return { num, den: B, level: L, layer };
+}
+export const builder = (n, rule) => { const f = builderExact(n, rule); return toFloat(f.num, f.den); };
+
+export const PRESETS = {
+  binary: [{ d: 2, dir: 'cw' }],
+  ternary: [{ d: 3, dir: 'cw' }],
+  gray: [{ d: 2, dir: 'alt' }],
+  '2-3-2-3': [{ d: 2, dir: 'cw' }, { d: 3, dir: 'cw' }],
+};
+
+/** Equal fractions? */
+export const fracEq = (a, b) => a.num * b.den === b.num * a.den;
+
+// ---------- 3x−1 (for the R experiment) ----------
+
+/** Orbit of n under 3x−1 (full steps) until a value repeats; returns {orbit, cycleMin}. */
+export function orbitMinus(n, maxSteps = 10000) {
+  const seen = new Map();
+  const orbit = [];
+  let x = n;
+  while (!seen.has(x) && orbit.length < maxSteps) {
+    seen.set(x, orbit.length);
+    orbit.push(x);
+    x = x % 2 ? 3 * x - 1 : x / 2;
+  }
+  const cyc = orbit.slice(seen.get(x) ?? orbit.length);
+  return { orbit, cycleMin: cyc.length ? Math.min(...cyc) : null };
+}
