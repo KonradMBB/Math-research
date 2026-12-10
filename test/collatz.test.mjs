@@ -157,3 +157,86 @@ test('3x−1 orbits end in the known cycles 1, 5, 17', () => {
   for (let n = 1; n <= 2000; n++) mins.add(C.orbitMinus(n).cycleMin);
   assert.deepEqual([...mins].sort((a, b) => a - b), [1, 5, 17]);
 });
+
+// ---------- Collatz Sun identities ----------
+const STARTS = [];
+for (let n = 3; n < 6000; n += 6) STARTS.push(n);
+for (let i = 0; i < 200; i++) STARTS.push(6 * Math.floor(rnd() * 1.5e7) + 3);
+
+test('TRIVIAL: W (halvings − s − ⌊log₂n⌋) equals the winding number of widget A', () => {
+  for (const n of STARTS.slice(0, 400)) {
+    const p = C.oddPath(n);
+    const t = C.trajectory(BigInt(n));
+    assert.equal(p.W, C.windingCount(t.map(C.phi2), 'forward'), `n=${n}`);
+    assert.equal(p.h, t.length - 1 - p.s);
+  }
+});
+
+test('TRIVIAL: L = W − m (sum of forward jumps telescopes)', () => {
+  for (const n of STARTS) {
+    const p = C.oddPath(n, true);
+    const L = p.jumps.reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(L - (p.W - C.phi2(n))) < 1e-9, `n=${n}`);
+  }
+});
+
+test('TRIVIAL: a step wraps past 12 exactly when 3x+1 has 2 more bits than x', () => {
+  for (const n of STARTS.slice(0, 300)) {
+    let x = n;
+    while (x !== 1) {
+      const y0 = 3 * x + 1; let y = y0; while (y % 2 === 0) y /= 2;
+      const wraps = C.phi2Num(y) < C.phi2Num(x);
+      assert.equal(wraps, C.k2(y0) - C.k2(x) === 2, `x=${x}`);
+      x = y;
+    }
+  }
+});
+
+test('TRIVIAL: every forward jump lies in [1/2, 2/3 + 1/(3·2^k)] (exact formulas (1+a)/2, (3−a)/4 plus the +1)', () => {
+  for (let x = 3; x < 200001; x += 2) {
+    const a = C.phi2Num(x), j = C.jumpFwd(a, C.phi2Num(3 * x + 1));
+    assert.ok(j >= 0.5 && j <= 2 / 3 + 1 / (3 * 2 ** C.k2(x)) + 1e-12, `x=${x} jump=${j}`);
+    const exact = a < 1 / 3 ? (1 + a) / 2 : (3 - a) / 4;
+    assert.ok(Math.abs(j - exact) <= 1 / x, `x=${x}`); // the +1 shifts it by at most 1/2^(k+1)
+  }
+  assert.equal(C.jumpFwd(C.phi2Num(3), C.phi2Num(5)), 0.75);
+});
+
+test('TRIVIAL: W = μ + s(log₂3 − 1) + C', () => {
+  for (const n of STARTS) {
+    const p = C.oddPath(n);
+    const mu = C.frac(Math.log2(n));
+    assert.ok(Math.abs(p.W - (mu + p.s * (C.CONST.LOG2_3 - 1) + p.C)) < 1e-8, `n=${n}`);
+  }
+});
+
+test('OPEN (empirical): C < 0.33 and W = ⌈μ + s(log₂3 − 1)⌉ for the first 100 000 starts', () => {
+  let maxC = 0, arg = 0;
+  for (let i = 0; i < 100000; i++) {
+    const n = 6 * i + 3, p = C.oddPath(n);
+    if (p.C > maxC) { maxC = p.C; arg = n; }
+    assert.equal(p.W, Math.ceil(C.frac(Math.log2(n)) + p.s * (C.CONST.LOG2_3 - 1)), `n=${n}`);
+  }
+  assert.ok(maxC < 0.33);
+  assert.equal(arg, 993);
+});
+
+test('TRIVIAL: x and 4x+1 have the same odd successor', () => {
+  for (let x = 1; x < 100000; x += 2) {
+    const nxt = (v) => { let y = 3 * v + 1; while (y % 2 === 0) y /= 2; return y; };
+    assert.equal(nxt(x), nxt(4 * x + 1));
+  }
+});
+
+test('Sun: BigInt fallback agrees with Number path; sunBatch matches oddPath', () => {
+  for (const n of STARTS.slice(0, 100)) {
+    const a = C.oddPath(n), b = C.oddPath(BigInt(n));
+    assert.deepEqual([a.s, a.h, a.W, a.route], [b.s, b.h, b.W, b.route]);
+  }
+  const r = C.sunBatch(100, 200);
+  for (let j = 0; j < 100; j++) {
+    const p = C.oddPath(6 * (100 + j) + 3);
+    assert.equal(r.W[j], p.W); assert.equal(r.s[j], p.s); assert.equal(r.route[j], p.route);
+  }
+  assert.equal(C.oddPath(27).route, 2); // 27 enters via 35 → 53 → 5
+});

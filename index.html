@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collatz on the Cylinder</title>
 <meta name="description" content="The 3x+1 map drawn as a hand moving around a clock face. What is known (with sources), what is trivial (with one-line proofs), and open questions you can play with.">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/main.js"></script>
 </head>
@@ -136,7 +137,35 @@
   <div class="claim trivial"><span class="tag trivial">Trivial</span>
     <p><b>Which integer it is.</b> With forward jumps, the winding number is <span class="m">W = E − O − k₂(n)</span>.</p>
     <p class="why">A <span class="m">3x+1</span> step adds 1 or 2 binary digits and wraps past twelve exactly when it adds 2: the phase changes by <span class="m">(x+1)/2<sup>k+1</sup> &gt; 0</span> or by <span class="m">(1−x)/2<sup>k+2</sup> &lt; 0</span>. Halving removes one digit and does not move the hand. Counting digits from <span class="m">k₂(n)</span> down to 0 gives <span class="m">k₂(n) + O + W − E = 0</span>.</p>
+    <p>The same identity, read on the odd numbers only: <span class="m">W = (number of halvings) − s − ⌊log₂ n⌋</span>, where <span class="m">s = O</span> counts the 3x+1 steps.</p>
     <p>So on the ordinary clock the number of turns is digit bookkeeping. Widget C asks whether the same is true on the Gray clock.</p>
+  </div>
+
+  <h3>The odd-only path (used by widget E)</h3>
+  <p>From here on, follow only the odd numbers: <span class="m">x → (3x+1)/2<sup>v</sup></span>, down to 1. Halving does not move the hand on the binary clock, so nothing is lost. Let <span class="m">m = φ₂(n)</span> be the linear mantissa, <span class="m">μ = {log₂ n}</span> the logarithmic one, <span class="m">s</span> the number of 3x+1 steps, and <span class="m">C = Σ log₂(1 + 1/(3x))</span> over the odd <span class="m">x</span> on the path.</p>
+
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>Total arc length.</b> The forward jumps add up to <span class="m">L = W − m</span>.</p>
+    <p class="why">The arcs telescope from <span class="m">m</span> to the phase of 1, which is 0, and every pass through twelve adds one full turn.</p>
+  </div>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>When the hand passes twelve.</b> The step <span class="m">x → y</span> passes twelve exactly when <span class="m">3x+1</span> has 2 more binary digits than <span class="m">x</span>.</p>
+    <p class="why">This is the computation in the card above, with the halvings dropped.</p>
+  </div>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>Every jump is about half a turn.</b> Each forward jump lies in <span class="m">[1/2, 2/3]</span>, up to the “+1”, which adds at most <span class="m">1/(3·2<sup>k</sup>)</span>. Only the numbers 1010…1 in binary overshoot 2/3: 3 and 5 jump 0.75, 11 and 21 jump 0.6875, 43 and 85 jump 0.672, and so on.</p>
+    <p class="why">Write <span class="m">x = 2<sup>k</sup>(1+a)</span>. Ignoring the +1, the jump is <span class="m">(1+a)/2</span> if <span class="m">a &lt; 1/3</span> and <span class="m">(3−a)/4</span> otherwise.</p>
+  </div>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>The winding number from the mantissa.</b> <span class="m">W = μ + s·(log₂3 − 1) + C</span>. Hence, whenever <span class="m">0 &lt; C &lt; 1</span>: <span class="m">W = ⌈μ + s·(log₂3 − 1)⌉</span>.</p>
+    <p class="why">Expand <span class="m">0 = log₂ 1</span> step by step: <span class="m">log₂ n + s·log₂3 + C − (halvings) = 0</span>, then use the identity for <span class="m">W</span> above. <span class="m">W</span> is an integer and the rest of the right-hand side is <span class="m">C</span>.</p>
+  </div>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>Odd predecessors come in chains.</b> <span class="m">x</span> and <span class="m">4x+1</span> always have the same odd successor; for example 3 and 13 both go to 5. So all odd predecessors of a number form chains <span class="m">x, 4x+1, 16x+5, …</span>. Multiples of 3 have no odd predecessor at all, since <span class="m">3x+1</span> is never divisible by 3. They are the leaves of the tree, which is why widget E starts from them.</p>
+    <p class="why"><span class="m">3(4x+1)+1 = 4(3x+1)</span>.</p>
+  </div>
+  <div class="claim open"><span class="tag open">Open</span>
+    <p><b>C stays small.</b> In my runs, <span class="m">C</span> never exceeded about 0.326. It was checked for 11 million starts, and the maximum was 0.3256 at <span class="m">n = 993</span>. The tests re-check the first 100 000 starts: <span class="m">C &lt; 0.33</span>, and the ceiling formula gives <span class="m">W</span> without exception. This is empirical; I have no proof of a bound.</p>
   </div>
 </section>
 
@@ -177,14 +206,12 @@
 </section>
 <div class="wide">
   <div class="plate" id="w-c"><div class="ptitle"><span class="tag open">Open</span> Ordinary vs Gray clock, signed winding</div></div>
-  <div class="plate" data-range><div class="ptitle"><span class="tag open">Open</span> Over a range of n: winding numbers and R</div></div>
+  <div class="plate" data-range><div class="ptitle"><span class="tag open">Open</span> Over a range of n: winding numbers</div></div>
   <div class="look">
     <div><h4>What to look at</h4>
-      <p>The invariant passes for 100% of cases on both clocks. That is the telescoping argument, not a discovery. The interesting number is <span class="m">W_G</span>. It is small and usually negative. For <span class="m">n ≤ 10<sup>5</sup></span> it tracks the number of odd steps closely (roughly <span class="m">W_G ≈ −0.09·O</span>, correlation about −0.89), but it is not a function of <span class="m">O</span>: orbits with 20 odd steps have <span class="m">W_G</span> anywhere from −3 to 0.</p>
-      <p><b>R</b>, working definition: for each odd step, <span class="m">R = Δφ/(1 − φ)</span>, minus the slope of the line from <span class="m">(φ, Δφ)</span> to <span class="m">(1, 0)</span>. On the ordinary clock all points fall on two lines, <span class="m">Δφ ≈ (1+φ)/2</span> and <span class="m">Δφ ≈ (3−φ)/4</span>. That follows from the computation in section 03, so it is trivial; it is not a family of lines through <span class="m">(1, 0)</span>.</p></div>
+      <p>The invariant passes for 100% of cases on both clocks. That is the telescoping argument, not a discovery. The interesting number is <span class="m">W_G</span>. It is small and usually negative. For <span class="m">n ≤ 10<sup>5</sup></span> it tracks the number of odd steps closely (roughly <span class="m">W_G ≈ −0.09·O</span>, correlation about −0.89), but it is not a function of <span class="m">O</span>: orbits with 20 odd steps have <span class="m">W_G</span> anywhere from −3 to 0.</p></div>
     <div class="q"><h4>Open questions</h4>
-      <p>Is there a digit-bookkeeping formula for the Gray winding number <span class="m">W_G</span>, like <span class="m">W = E − O − k₂</span> on the ordinary clock? What sets the slope near −0.09, and what decides the spread around it?</p>
-      <p>The author's original R(n) was meant to explain why lines joining points of different 3x−1 cycles pass through <span class="m">(1, 0)</span>. The working definition above does not reproduce that, so the exact definition is still to be written down. Treat this panel as a placeholder.</p></div>
+      <p>Is there a digit-bookkeeping formula for the Gray winding number <span class="m">W_G</span>, like <span class="m">W = E − O − k₂</span> on the ordinary clock? What sets the slope near −0.09, and what decides the spread around it?</p></div>
   </div>
 </div>
 
@@ -202,6 +229,27 @@
   </div>
 </div>
 
+<section class="wrap"><h3>E. The Collatz Sun</h3>
+  <p>Each start <span class="m">n = 3, 9, 15, …</span> (odd multiples of 3, the leaves of the tree) becomes one ray. Its angle is the mantissa of <span class="m">n</span> and its length is the winding number <span class="m">W</span> of the odd-only path, the same number of turns as in widget A. Up to 30 000 starts are drawn as rays; for more, only the density of the ray tips is shown. Larger runs are computed in the background, in your browser.</p>
+</section>
+<div class="wide">
+  <div class="plate" id="w-e"><div class="ptitle"><span class="tag open">Open</span> Collatz Sun: angle = mantissa, length = winding number</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p><b>The spiral</b> of tips in mode <span class="m">L = W − μ</span> only comes from subtracting the angle from the length. Switch the radius to <span class="m">W</span> and it disappears.</p>
+      <p><b>Frills.</b> Colour by <span class="m">s</span> and move the slider: each frill is the set of starts with the same <span class="m">s</span>. Neighbouring frills are turned against each other by <span class="m">log₂3 − 1 ≈ 0.585</span> of a turn. That is the formula <span class="m">W = ⌈μ + s(log₂3 − 1)⌉</span> from section 03.</p>
+      <p><b>Beads.</b> A frill is not filled evenly. Colour by entry route to see why (question 4 in section 05).</p></div>
+    <div class="q"><h4>Open question</h4>
+      <p>The picture is fully explained by <span class="m">s</span> and the angle. So what decides which <span class="m">s</span> a start at a given angle gets? See the control test below.</p></div>
+  </div>
+  <div class="plate" data-control><div class="ptitle"><span class="tag open">Open</span> Is the Sun an artefact? 30 000 starts, real vs two random models</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p><b>Model A</b> keeps each start's true <span class="m">s</span> but replaces every jump by a random number in <span class="m">[1/2, 2/3]</span>, with <span class="m">W_A = ⌈m + Σ jumps⌉</span>. Its sun looks almost the same as the real one. <b>Model B</b> keeps the true pairs <span class="m">(W, s)</span> but hands them to random other starts. Its frills are gone, leaving blurred rings.</p>
+      <p>So the whole picture is carried by the link between where a start sits on the dial and its number of steps <span class="m">s</span>. That link is forced by the fact that every path ends exactly at 1. The Sun says something about the tree around 1, and nothing about the chaotic middle of the paths.</p></div>
+  </div>
+</div>
+
 <!-- ================= 5 ================= -->
 <section class="wrap" id="questions">
   <h2><span class="num">05</span>Open questions</h2>
@@ -209,7 +257,8 @@
     <li><span class="tag open">Open</span> <b>Order in the tower.</b> At what height does the periodic pattern at the bottom of the parity tower dissolve, and does that height depend on the octave? (Widget A.)</li>
     <li><span class="tag open">Open</span> <b>Structure of the corrections.</b> Beyond the exact sum identity and their dependence on the size of <span class="m">x</span>, do the 3x+1 corrections on the torus land in a structured way? (Widget B.)</li>
     <li><span class="tag open">Open</span> <b>Gray winding number.</b> Is there a closed formula for <span class="m">W_G</span> in terms of the parity sequence, as there is for the ordinary clock? Empirically <span class="m">W_G ≈ −0.09·O</span> with a spread of a few units (n ≤ 10<sup>5</sup>). (Widget C.)</li>
-    <li><span class="tag open">Open</span> <b>R(n).</b> Pin down the definition that makes lines through <span class="m">(1, 0)</span> appear for 3x−1 cycles, and say whether it survives the change of orientation to the Gray clock. (Widget C; the current panel uses a working definition that does not show the effect.)</li>
+    <li><span class="tag open">Open</span> <b>Beads are entry routes into 1.</b> About 91% of starts reach 1 through … 17 → 13 → 5 → 1 (about 46%) or … 35 → 53 → 5 → 1 (about 45%), and 12 routes cover 99.3%. Rarer routes give discrete values of <span class="m">C</span>, and these show up as single beads in the frills. The alternatives are the chains <span class="m">x → 4x+1</span> of section 03: 13 and 53 both lead to 5. Can the bead pattern be predicted from the tree around 1 alone? (Widget E, colour by entry route.)</li>
+    <li><span class="tag open">Open</span> <b>The rhythms of the corona are approximations of log₂3.</b> Averaged over starts, <span class="m">W</span> as a function of the starting angle oscillates by about ±1.5 turns. The strongest frequencies <span class="m">f</span> are those where <span class="m">f·log₂3</span> is almost an integer: 12, 53, 306, 665. These are the same numbers as in musical tuning (12 semitones, 53-tone equal temperament). On longer paths the weak approximations (12, 94) fade and the good ones (306) persist. The maps 3n+5 and 3n−1 show a rhythm too, as long as paths end in a finite set of cycles. It disappears if you count only up to the first drop below the start. <i>Caveat:</i> the rotation by <span class="m">log₂3</span> per 3x+1 step is the classical heuristic, so part of this is surely known; I have not found a source that states the rhythm itself.</li>
     <li><span class="tag open">Open</span> <b>Blind clocks.</b> Classify mixed-base rules by the multiplications they cannot see. (Widget D.)</li>
     <li class="unverified"><span class="tag open">Open</span> <b>Farey/Stern–Brocot neighbours and 3x−1 basins: preliminary anti-correlation, decisive test pending.</b> In earlier private experiments, numbers that are Farey/Stern–Brocot neighbours seemed less likely than chance to fall into the same 3x−1 cycle. <b>Unverified:</b> no controlled test yet, no numbers on this page, could be an artefact of how the neighbours were chosen.</li>
   </ol>

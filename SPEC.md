@@ -90,3 +90,25 @@ Backend, konta, komentarze, analityka, zewnętrzne biblioteki i fonty, tryb ciem
 - R(n): przy roboczej definicji punkty (φ, Δφ) leżą na dwóch prostych Δφ ≈ (1+φ)/2 i (3−φ)/4, co jest trywialne. Efektu „proste przez (1, 0)” to nie odtwarza, więc na stronie panel ma status placeholder, a w Open questions jest pytanie o dokładną definicję.
 - Wieża parzystości przybliża oś x do zakresu φ₂ pokrytego przez wybrane n.
 - Linki KNOWN zweryfikowano wyszukiwarką; z maszyny budującej nie dało się ich otworzyć (sieć zablokowana).
+
+## 9. Rozbudowa: widżet E „Collatz Sun” (plan do akceptacji, 2026-12-10)
+
+Źródło: `prompt_widget_E.md`. Styl strony bez zmian (bez antialgorithm).
+
+**Sprawdzone przed planem (Python, pierwsze 100 000 startów n ≡ 3 mod 6):** max C = 0,32555 przy n = 993; wzór W = ⌈μ + s(log₂3 − 1)⌉ działa bez wyjątku; drogi wejścia 17→13→5: 46,1%, 35→53→5: 44,9%. Zgadza się z promptem.
+
+**Zmiany:**
+1. `js/collatz.js`: funkcja `oddPath(n)` (ścieżka po nieparzystych: s, liczba dzieleń, C, skoki, droga wejścia) w Number z przełączeniem na BigInt, gdy x > 2^53/3.
+2. Sekcja 03 TRIVIAL: nowe karty: L = W − m; przejście przez 12 ⇔ 3x+1 ma o 2 bity więcej; skoki w [1/2, 2/3] (wzory (1+a)/2 i (3−a)/4); W = μ + s(log₂3 − 1) + C i wniosek z sufitem; łańcuch poprzedników x → 4x+1. Wzór „W = dzielenia − s − ⌊log₂n⌋” to ta sama tożsamość co istniejąca W = E − O − k₂, więc dopiszę go jako drugą postać w istniejącej karcie, bez duplikatu. Karta OPEN: „C < ok. 0,326” (empiryczne).
+3. Widżet E w Playground (`js/widgets/widgetE.js` + `js/sunWorker.js`): tarcza, kąt μ/m, promień W/L, kolor s / droga wejścia / jednolity, suwak podświetlający jedno s, 30 tys. / 1 mln / 5 mln / 20 mln startów, Web Workery z paskiem postępu, powyżej 30 tys. tylko gęstość końców, obcięcie najdalszych 0,2%. Ramka „What to look at”.
+4. Pod nim test kontrolny: prawdziwe słońce + model A + model B (30 tys.), przycisk „Reroll”.
+5. Sekcja 05: dwa nowe punkty OPEN (korale = drogi wejścia; rytmy korony = przybliżenia log₂3, z zastrzeżeniem o klasycznej heurystyce).
+6. Testy `node --test`: każda nowa tożsamość + na 100 000 startów C < 0,33 i wzór z sufitem bez wyjątku.
+
+**Założenia:** liczba „s” w kolorze = liczba kroków 3x+1 na ścieżce nieparzystej; „droga wejścia” = dwie ostatnie nieparzyste przed 5 (top 6 + „other”; starty, które nie przechodzą przez 5, np. kończące się przez …→ 1 bez 5, idą do „other”). 20 mln liczę przyrostowo i można przerwać.
+
+**R(n) (Konrad nie ma dokładnej definicji):** propozycja: usunąć wykres R i akapit R z widżetu C oraz punkt 4 z Open questions; zostaje panel z histogramami W i W_G. Kod `Rvalue` usuwam razem z panelem.
+
+**Gotowe, gdy:** testy przechodzą; widżet E działa dla 30 tys. i 1 mln bez zawieszenia (20 mln z paskiem), na komputerze i telefonie, zero błędów w konsoli; modele A i B obok prawdziwego słońca; oba nowe punkty w Open questions.
+
+**Zrobione (2026-12-10).** Odstępstwa od promptu: (1) skoki nie zawsze mieszczą się w [1/2, 2/3]: górna granica to 2/3 + 1/(3·2^k), przekraczają ją tylko liczby 1010…1₂ (3, 5, 11, 21, 43, …); tak to opisano i przetestowano. (2) W jest całkowite, więc przy promieniu W końce leżą na okręgach; falbanki widać jako łuki na kolejnych okręgach. (3) Panel R usunięty z widżetu C (bez definicji R(n)). Pomiary w Chrome: 1 mln startów ≈ 0,8 s, 20 mln ≈ 14 s; do 1,2·10⁸ żadna ścieżka nie przekroczyła 2^53/3, ale przełącznik na BigInt jest i ma test.

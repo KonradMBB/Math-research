@@ -4,10 +4,11 @@ import { initA } from './widgets/widgetA.js';
 import { initB } from './widgets/widgetB.js';
 import { initC } from './widgets/widgetC.js';
 import { initD } from './widgets/widgetD.js';
+import { initE } from './widgets/widgetE.js';
 
 const jobs = [
   ['w-intro', initIntro], ['w-insert', initInsertion], ['w-blind', initBlind],
-  ['w-a', initA], ['w-b', initB], ['w-c', initC], ['w-d', initD],
+  ['w-a', initA], ['w-b', initB], ['w-c', initC], ['w-d', initD], ['w-e', initE],
 ];
 for (const [id, fn] of jobs) {
   const host = document.getElementById(id);
