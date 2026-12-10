@@ -269,6 +269,25 @@
   </div>
 </div>
 
+<section class="wrap"><h3>G. Cycles as stars</h3>
+  <p>The map <span class="m">3x−1</span> has two cycles besides 1. Put their odd numbers on the binary clock. The cycle 5 → 7 → 5 sits at 1/4 and 3/4, and both jumps are exactly half a turn. The cycle from 17 (17, 25, 37, 55, 41, 61, 91) makes 4 turns in 7 steps, and in the order around the dial every step moves exactly 4 places: the hand draws the star {7/4}. Below you can look at the cycles of any map <span class="m">y·x ± z</span>.</p>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>The number of turns of a cycle.</b> A cycle with <span class="m">s</span> odd numbers makes <span class="m">W = s·{log₂ y} + C</span> turns, where <span class="m">C = Σ log₂(1 ± z/(y·x))</span> over the cycle. So <span class="m">W/s</span> is a fraction close to <span class="m">{log₂ y}</span>, off by <span class="m">C/s</span>. For <span class="m">3x−1</span>, <span class="m">C &lt; 0</span>, so <span class="m">W/s</span> lies below 0.585: 1/2 and 4/7.</p>
+    <p class="why">Around the cycle the product of all <span class="m">(y·x ± z)/2<sup>v</sup>x′</span> is 1, so the number of halvings is <span class="m">h = s·log₂ y + C</span>. Count binary digits as in section 03: <span class="m">W = h − s·⌊log₂ y⌋</span>.</p>
+  </div>
+</section>
+<div class="wide">
+  <div class="plate" id="w-g"><div class="ptitle"><span class="tag open">Open</span> A cycle on the dial (star polygon) and on the jump plot</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p><b>The star.</b> If each step moves the same number <span class="m">p</span> of places around the dial, the cycle is the regular star <span class="m">{s/p}</span>, just like a rotation by <span class="m">p/s</span> of a turn. Multiplying by <span class="m">y</span> alone is exactly a rotation by <span class="m">log₂ y</span> on the logarithmic dial; the <span class="m">± z</span> spoils it a little.</p>
+      <p><b>The jump plot.</b> The cycle's points sit just off the dashed lines of widget F; the blue line is their mean <span class="m">W/s</span>.</p></div>
+    <div class="q"><h4>Open question</h4>
+      <p>Which cycles are stars? Both nontrivial cycles of <span class="m">3x−1</span> are. The survey below shows that this is not the rule for longer cycles, and that a small <span class="m">C</span> alone does not decide it. Whether the star property is already in the literature has not been checked; the link between cycles and approximations of <span class="m">log₂3</span> is classical (Steiner 1977; Simons and de Weger 2005).</p></div>
+  </div>
+  <div class="plate" id="w-survey"><div class="ptitle"><span class="tag open">Open</span> Survey: cycles of y·x ± z for y = 3, 5, 7 and odd z ≤ 99</div></div>
+</div>
+
 <!-- ================= 5 ================= -->
 <section class="wrap" id="questions">
   <h2><span class="num">05</span>Open questions</h2>
@@ -278,6 +297,7 @@
     <li><span class="tag open">Open</span> <b>Gray winding number.</b> Is there a closed formula for <span class="m">W_G</span> in terms of the parity sequence, as there is for the ordinary clock? Empirically <span class="m">W_G ≈ −0.09·O</span> with a spread of a few units (n ≤ 10<sup>5</sup>). (Widget C.)</li>
     <li><span class="tag open">Open</span> <b>Beads are entry routes into 1.</b> About 91% of starts reach 1 through … 17 → 13 → 5 → 1 (about 46%) or … 35 → 53 → 5 → 1 (about 45%), and 12 routes cover 99.3%. Rarer routes give discrete values of <span class="m">C</span>, and these show up as single beads in the frills. The alternatives are the chains <span class="m">x → 4x+1</span> of section 03: 13 and 53 both lead to 5. Can the bead pattern be predicted from the tree around 1 alone? (Widget E, colour by entry route.)</li>
     <li><span class="tag open">Open</span> <b>The rhythms of the corona are approximations of log₂3.</b> Averaged over starts, <span class="m">W</span> as a function of the starting angle oscillates by about ±1.5 turns. The strongest frequencies <span class="m">f</span> are those where <span class="m">f·log₂3</span> is almost an integer: 12, 53, 306, 665. These are the same numbers as in musical tuning (12 semitones, 53-tone equal temperament). On longer paths the weak approximations (12, 94) fade and the good ones (306) persist. The maps 3n+5 and 3n−1 show a rhythm too, as long as paths end in a finite set of cycles. It disappears if you count only up to the first drop below the start. <i>Caveat:</i> the rotation by <span class="m">log₂3</span> per 3x+1 step is the classical heuristic, so part of this is surely known; I have not found a source that states the rhythm itself.</li>
+    <li><span class="tag open">Open</span> <b>Cycles as stars.</b> The cycles 5 and 17 of 3x−1 visit the dial in rotation order, as the stars {2/1} and {7/4}. For y = 3, 5, 7 and odd z ≤ 99, about a quarter of the cycles with at least 4 points are such stars, mostly short ones. What decides it? (Widget G.)</li>
     <li><span class="tag open">Open</span> <b>Blind clocks.</b> Classify mixed-base rules by the multiplications they cannot see. (Widget D.)</li>
     <li class="unverified"><span class="tag open">Open</span> <b>Farey/Stern–Brocot neighbours and 3x−1 basins: preliminary anti-correlation, decisive test pending.</b> In earlier private experiments, numbers that are Farey/Stern–Brocot neighbours seemed less likely than chance to fall into the same 3x−1 cycle. <b>Unverified:</b> no controlled test yet, no numbers on this page, could be an artefact of how the neighbours were chosen.</li>
   </ol>

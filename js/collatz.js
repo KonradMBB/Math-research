@@ -369,3 +369,64 @@ export function jumpLineAt(y, a) {
   const p = jumpLines(y).find((q) => a >= q.a0 && a < q.a1) || jumpLines(y).at(-1);
   return (y / 2 ** p.j - 1) * (1 + a) + p.c;
 }
+
+// ---------- cycles of x → odd part of (y·x ± z), seen on the binary clock (widget G) ----------
+
+const gcdNum = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const oddPart = (t) => { if (t <= 0) return t; while (t % 2 === 0) t /= 2; return t; };
+
+/**
+ * Cycles of the odd map x → oddPart(y·x + sz) reached from odd starts 1 … limit.
+ * Orbits are cut at maxSteps steps or above 2^50 (treated as escaping).
+ * Each cycle is listed once, rotated to start at its smallest element.
+ * primitive: false if every element shares a factor with z (a scaled copy of a cycle of a smaller z).
+ */
+export function findCycles(y, sz, limit = 2001, maxSteps = 2000) {
+  const seen = new Set(), out = [], dead = new Set();
+  for (let n = 1; n <= limit; n += 2) {
+    let x = n; const path = [], pos = new Map();
+    for (let i = 0; i < maxSteps; i++) {
+      if (x <= 0 || x > 2 ** 50 || dead.has(x) || seen.has(x)) break;
+      if (pos.has(x)) {
+        const c = path.slice(pos.get(x));
+        const m = Math.min(...c), k = c.indexOf(m), cyc = c.slice(k).concat(c.slice(0, k));
+        for (const v of cyc) seen.add(v);
+        let g = 0; for (const v of cyc) g = gcdNum(g, v);
+        out.push({ cycle: cyc, primitive: gcdNum(g, sz) === 1 });
+        break;
+      }
+      pos.set(x, path.length); path.push(x);
+      x = oddPart(y * x + sz);
+    }
+    for (const v of path) if (!seen.has(v)) dead.add(v);
+  }
+  return out.sort((a, b) => a.cycle[0] - b.cycle[0]);
+}
+
+/**
+ * Phase picture of a cycle: phases, forward jumps, Wfwd = Σ jumps, W = turns by digit count (needs y, sz), s = length,
+ * rank of each phase in sorted order, the set of rank steps, and whether it is a regular star {s/p}.
+ */
+export function cycleStar(cycle, y = null, sz = 0) {
+  const s = cycle.length, ph = cycle.map(phi2Num);
+  const jumps = ph.map((a, i) => jumpFwd(a, ph[(i + 1) % s]));
+  const Wfwd = Math.round(jumps.reduce((u, v) => u + v, 0));
+  // turns counted with binary digits: h halvings minus s·⌊log2 y⌋. Equals Wfwd unless some step jumps a whole turn or more.
+  let W = Wfwd;
+  if (y) { let h = 0; cycle.forEach((x, i) => { h += Math.round(Math.log2((y * x + sz) / cycle[(i + 1) % s])); }); W = h - s * k2(y); }
+  const order = ph.map((_, i) => i).sort((i, j) => ph[i] - ph[j]);
+  const rank = new Array(s); order.forEach((i, r) => { rank[i] = r; });
+  const steps = rank.map((r, i) => (((rank[(i + 1) % s] - r) % s) + s) % s);
+  const set = [...new Set(steps)].sort((a, b) => a - b);
+  return { s, W, Wfwd, phases: ph, jumps, rank, steps: set, star: set.length === 1, p: set.length === 1 ? set[0] : null };
+}
+
+/** Continued fraction convergents p/q of a real number t (first `count`). */
+export function convergents(t, count = 8) {
+  const out = []; let [p0, q0, p1, q1] = [0, 1, 1, 0], x = t;
+  for (let i = 0; i < count; i++) {
+    const a = Math.floor(x); [p0, p1] = [p1, a * p1 + p0]; [q0, q1] = [q1, a * q1 + q0];
+    out.push([p1, q1]); if (x - a < 1e-12) break; x = 1 / (x - a);
+  }
+  return out;
+}

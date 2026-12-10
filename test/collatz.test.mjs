@@ -287,3 +287,28 @@ test('exact and float phase jumps agree', () => {
     assert.ok(Math.abs(C.toFloat(e.num, e.den) - C.phaseJumpNum(x, y, sz)) < 1e-12);
   }
 });
+
+// ---------- widget G: cycles as stars ----------
+
+test('3x−1 cycles: 1, 5 (star {2/1}), 17 (star {7/4}, W = 4)', () => {
+  const cs = C.findCycles(3, -1, 2001).map((c) => c.cycle);
+  assert.deepEqual(cs, [[1], [5, 7], [17, 25, 37, 55, 41, 61, 91]]);
+  const a = C.cycleStar(cs[1]), b = C.cycleStar(cs[2]);
+  assert.deepEqual([a.W, a.star, a.p], [1, true, 1]);
+  assert.deepEqual([b.s, b.W, b.star, b.p], [7, 4, true, 4]);
+});
+
+test('TRIVIAL: every cycle makes W = s·{log2 y} + C turns', () => {
+  for (const y of [3, 5, 7]) for (const sz of [1, -1, 5, -5, 13, 29, -77]) {
+    for (const { cycle } of C.findCycles(y, sz, 2001)) {
+      const info = C.cycleStar(cycle, y, sz);
+      const Cc = cycle.reduce((u, x) => u + Math.log2(1 + sz / (y * x)), 0);
+      const fl = Math.log2(y) - Math.floor(Math.log2(y));
+      assert.ok(Math.abs(info.s * fl + Cc - info.W) < 1e-9, `${y}x${sz} from ${cycle[0]}`);
+    }
+  }
+});
+
+test('convergents of log2 3 − 1', () => {
+  assert.deepEqual(C.convergents(Math.log2(3) - 1, 6), [[0, 1], [1, 1], [1, 2], [3, 5], [7, 12], [24, 41]]);
+});

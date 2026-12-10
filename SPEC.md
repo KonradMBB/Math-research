@@ -118,3 +118,8 @@ Backend, konta, komentarze, analityka, zewnętrzne biblioteki i fonty, tryb ciem
 - Lewa część: jeden krok na tarczy (np. 3 → 10: z 1/2 do 1/4, skok 3/4), dokładne ułamki (BigInt).
 - Prawa część: skok względem fazy dla wszystkich nieparzystych x ≤ N, z przewidzianymi prostymi i ich wzorami; dowolne y, z ≥ 0, znak ±.
 - Testy: 3→10 daje 3/4, proste dla y=3, pokrycie [0,1) dla y ≤ 300, odchylenie ≤ z/2^k.
+
+## 11. Widżet G „Cykle jako gwiazdy” + przegląd (2026-12-10)
+- Cykl mapy y·x ± z na tarczy jako wielokąt gwiaździsty; 3x−1: cykl 5 = {2/1}, cykl 17 = {7/4}. Te same punkty na wykresie skoku z widżetu F.
+- Tożsamość (Trivial): W = s·{log₂ y} + C, C = Σ log₂(1 ± z/(y·x)).
+- Przegląd w przeglądarce: y = 3, 5, 7, nieparzyste z ≤ 99, oba znaki; udział gwiazd wg długości cyklu, ułamki W/s a ułamki łańcuchowe {log₂ y}.
