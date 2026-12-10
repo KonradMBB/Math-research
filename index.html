@@ -155,6 +155,7 @@
   <div class="claim trivial"><span class="tag trivial">Trivial</span>
     <p><b>Every jump is about half a turn.</b> Each forward jump lies in <span class="m">[1/2, 2/3]</span>, up to the “+1”, which adds at most <span class="m">1/(3·2<sup>k</sup>)</span>. Only the numbers 1010…1 in binary overshoot 2/3: 3 and 5 jump 0.75, 11 and 21 jump 0.6875, 43 and 85 jump 0.672, and so on.</p>
     <p class="why">Write <span class="m">x = 2<sup>k</sup>(1+a)</span>. Ignoring the +1, the jump is <span class="m">(1+a)/2</span> if <span class="m">a &lt; 1/3</span> and <span class="m">(3−a)/4</span> otherwise.</p>
+    <p>Widget F draws this: every jump against the phase it starts from, for any map <span class="m">y·x ± z</span>.</p>
   </div>
   <div class="claim trivial"><span class="tag trivial">Trivial</span>
     <p><b>The winding number from the mantissa.</b> <span class="m">W = μ + s·(log₂3 − 1) + C</span>. Hence, whenever <span class="m">0 &lt; C &lt; 1</span>: <span class="m">W = ⌈μ + s·(log₂3 − 1)⌉</span>.</p>
@@ -247,6 +248,24 @@
     <div><h4>What to look at</h4>
       <p><b>Model A</b> keeps each start's true <span class="m">s</span> but replaces every jump by a random number in <span class="m">[1/2, 2/3]</span>, with <span class="m">W_A = ⌈m + Σ jumps⌉</span>. Its sun looks almost the same as the real one. <b>Model B</b> keeps the true pairs <span class="m">(W, s)</span> but hands them to random other starts. Its frills are gone, leaving blurred rings.</p>
       <p>So the whole picture is carried by the link between where a start sits on the dial and its number of steps <span class="m">s</span>. That link is forced by the fact that every path ends exactly at 1. The Sun says something about the tree around 1, and nothing about the chaotic middle of the paths.</p></div>
+  </div>
+</div>
+
+<section class="wrap"><h3>F. The phase jump of y·x ± z</h3>
+  <p>One step <span class="m">x → y·x ± z</span> moves the hand of the binary clock from <span class="m">φ(x)</span> to <span class="m">φ(y·x ± z)</span>, clockwise. For <span class="m">3x+1</span>: 3 sits at 1/2, 3·3+1 = 10 sits where 5 sits, at 1/4, so the jump is 3/4 of a turn. On the left, one step on the dial. On the right, the global picture: the jump against the starting phase for all odd <span class="m">x</span> up to a bound. Pick any <span class="m">y</span>, <span class="m">z</span> and sign.</p>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>Two lines for every y.</b> Let <span class="m">J = ⌊log₂ y⌋</span> and <span class="m">y</span> not a power of 2. Ignoring <span class="m">± z</span>, the jump is <span class="m">(y/2<sup>J</sup> − 1)(1+φ)</span> for <span class="m">φ &lt; 2<sup>J+1</sup>/y − 1</span> and <span class="m">1 − (1 − y/2<sup>J+1</sup>)(1+φ)</span> after. For a power of 2 it is 0. The <span class="m">± z</span> moves a point off its line by about <span class="m">z/2<sup>k</sup></span>, so the points close in on the lines as <span class="m">x</span> grows.</p>
+    <p class="why">Write <span class="m">x = 2<sup>k</sup>(1+φ)</span>. Then <span class="m">y·x = 2<sup>k</sup>·y(1+φ)</span>, and <span class="m">y(1+φ)</span> lies between <span class="m">2<sup>J</sup></span> and <span class="m">2<sup>J+2</sup></span>; its phase is <span class="m">y(1+φ)/2<sup>j</sup> − 1</span> with <span class="m">j = J</span> or <span class="m">J+1</span>. Subtract <span class="m">φ</span> and take the result mod 1. For <span class="m">y = 3</span> this gives <span class="m">(1+φ)/2</span> and <span class="m">(3−φ)/4</span>.</p>
+  </div>
+</section>
+<div class="wide">
+  <div class="plate" id="w-f"><div class="ptitle"><span class="tag trivial">Trivial</span> Phase jump of y·x ± z: one step, and all odd x</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p><b>The lines</b> are the dashed segments. They depend only on <span class="m">y</span>. Changing <span class="m">z</span> or the sign only scatters the small <span class="m">x</span> around them.</p>
+      <p><b>The mean jump</b> in the readout is the average turn per step. Compare <span class="m">y = 3</span> (about 0.58) with <span class="m">y = 5</span> or <span class="m">y = 7</span>.</p></div>
+    <div class="q"><h4>Open question</h4>
+      <p>The mean of the lines assumes the starting phases are spread evenly over the dial. Along a real orbit they need not be. What is the average jump per step along orbits, and how does it depend on <span class="m">y</span> and <span class="m">z</span>?</p></div>
   </div>
 </div>
 

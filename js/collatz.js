@@ -310,3 +310,62 @@ export function sunBatch(i0, i1, onProgress) {
   }
   return { mu, W, s, route, nBig };
 }
+
+// ---------- the phase jump of a general map x → y·x ± z (widget F) ----------
+
+const gcdBig = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+
+/**
+ * Exact forward phase jump of one step x → t = y·x + sz (sz = ±z) on the binary clock.
+ * Returns {t, from, to, num, den} with the jump num/den in [0,1) reduced, or null if t ≤ 0.
+ */
+export function phaseJumpExact(x, y, sz) {
+  x = big(x); const t = big(y) * x + big(sz);
+  if (t <= 0n) return null;
+  const a = phi2Exact(x), b = phi2Exact(t);
+  const den = a.den > b.den ? a.den : b.den;
+  let num = b.num * (den / b.den) - a.num * (den / a.den);
+  if (num < 0n) num += den;
+  const g = gcdBig(num, den) || 1n;
+  return { t, from: a, to: b, num: num / g, den: den / g };
+}
+
+/** Float version for x, y·x ± z below 2^53. Returns NaN if t ≤ 0. */
+export function phaseJumpNum(x, y, sz) {
+  const t = y * x + sz;
+  if (t <= 0) return NaN;
+  return jumpFwd(phi2Num(x), phi2Num(t));
+}
+
+/**
+ * The jump without the ±z, as a function of the phase φ ∈ [0,1): the lines of widget F.
+ * x = 2^k(1+φ) and y(1+φ) has j+1 binary digits before the point, so the jump is
+ * (y/2^j − 1)(1+φ) + c for an integer c that puts it in [0,1).
+ * Returns pieces [{a0, a1, j, c}] covering [0,1), in order.
+ */
+export function jumpLines(y) {
+  const J = k2(y), pieces = [];
+  for (const j of [J, J + 1]) {
+    const a0 = Math.max(0, 2 ** j / y - 1), a1 = Math.min(1, 2 ** (j + 1) / y - 1);
+    if (a1 <= a0) continue;
+    const s = y / 2 ** j - 1; // slope; value at φ is s(1+φ)
+    // cut where s(1+φ) crosses an integer
+    const lo = s * (1 + a0), hi = s * (1 + a1);
+    const cuts = [a0];
+    for (let m = Math.ceil(Math.min(lo, hi)); m <= Math.floor(Math.max(lo, hi)); m++) {
+      const a = m / s - 1; if (a > a0 + 1e-15 && a < a1 - 1e-15) cuts.push(a);
+    }
+    cuts.sort((p, q) => p - q).push(a1);
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const mid = (cuts[i] + cuts[i + 1]) / 2;
+      pieces.push({ a0: cuts[i], a1: cuts[i + 1], j, c: -Math.floor(s * (1 + mid)) || 0 });
+    }
+  }
+  return pieces;
+}
+
+/** Value of the line at phase a (the jump of y·x ignoring ±z). */
+export function jumpLineAt(y, a) {
+  const p = jumpLines(y).find((q) => a >= q.a0 && a < q.a1) || jumpLines(y).at(-1);
+  return (y / 2 ** p.j - 1) * (1 + a) + p.c;
+}
