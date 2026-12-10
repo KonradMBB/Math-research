@@ -3,9 +3,9 @@
 // Its circumference is 1 on [0, 2] and 2^k on [2^k, 2^(k+1)], so it makes one turn per octave and
 // 0, 1, 2, 4, 8, 16, 32 are all printed by the same point of the rim. Every integer n is printed at
 // the angle φ₂(n) of the binary clock.
-import { makeCanvas, plate, label, COL, TAU, dot } from '../draw.js';
-import { el, button, slider, onVisible } from '../ui.js';
-import * as M from '../collatz.js';
+import { makeCanvas, plate, label, COL, TAU, dot } from '../draw.js?v=20261210b';
+import { el, button, slider, onVisible } from '../ui.js?v=20261210b';
+import * as M from '../collatz.js?v=20261210b';
 
 const TMAX = 6; // turns: x runs 0 … 32
 const SHRINK_MS = 900;

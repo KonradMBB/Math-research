@@ -1,6 +1,6 @@
-import * as M from '../collatz.js';
-import { makeCanvas, plate, dial, at, dot, label, COL, dyadicGrid, triadicGrid, pairLayout, pairAspect, pairMaxH } from '../draw.js';
-import { el, nField, button, onVisible, f4 } from '../ui.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, dial, at, dot, label, COL, dyadicGrid, triadicGrid, pairLayout, pairAspect, pairMaxH } from '../draw.js?v=20261210b';
+import { el, nField, button, onVisible, f4 } from '../ui.js?v=20261210b';
 
 /** Points being inserted: n = 1, 2, 3, ... on the binary clock. */
 export function initInsertion(host) {

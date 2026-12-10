@@ -1,5 +1,5 @@
-import * as M from '../collatz.js';
-import { COL, at, dial, dyadicGrid, spiral, dot, plate, label } from '../draw.js';
+import * as M from '../collatz.js?v=20261210b';
+import { COL, at, dial, dyadicGrid, spiral, dot, plate, label } from '../draw.js?v=20261210b';
 
 /** Trajectory with phases and jumps on a given clock. */
 export function trajData(n, phaseExact = M.phi2Exact, mode = 'forward') {

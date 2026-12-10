@@ -1,7 +1,7 @@
 // Widget E: the Collatz Sun, and the control test "Is the Sun an artefact?".
-import * as M from '../collatz.js';
-import { makeCanvas, plate, dial, at, label, COL, dyadicGrid, TAU } from '../draw.js';
-import { el, button, select, slider } from '../ui.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, dial, at, label, COL, dyadicGrid, TAU } from '../draw.js?v=20261210b';
+import { el, button, select, slider } from '../ui.js?v=20261210b';
 
 const Q = 65536; // mu is stored quantised to 1/65536 of a turn
 const SIZES = [[30000, '30 k'], [1000000, '1 M'], [5000000, '5 M'], [20000000, '20 M']];
@@ -158,7 +158,7 @@ export function initE(host) {
     let left = k;
     read.innerHTML = `<p>Computing ${n.toLocaleString('en')} starts in ${k} background workers…</p>`;
     for (let id = 0; id < k; id++) {
-      const w = new Worker(new URL('../sunWorker.js', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('../sunWorker.js?v=20261210b', import.meta.url), { type: 'module' });
       workers.push(w);
       w.onmessage = (e) => {
         const m = e.data;
