@@ -128,3 +128,6 @@ Backend, konta, komentarze, analityka, zewnętrzne biblioteki i fonty, tryb ciem
 - Reguła (Trivial): rozrzut s·(max E − min E) < 1 i gcd(W, s) = 1 ⇒ gwiazda {s/(W mod s)}; 1 < gcd < s ⇒ gwiazda złożona.
 - Widżet G pokazuje rodzaj cyklu i słowo przejść (zrównoważone / nie); przegląd liczy 4 rodzaje.
 - Panel „Staircase”: W/s każdego cyklu 3x + c, |c| ≤ 999, kolor = rodzaj.
+
+## 13. Wprowadzenie: podwajający się walec (2026-12-10)
+- Animacja na początku sekcji 01: walec toczy się po osi liczbowej, obwód 1 na [0,2], potem 2^k na [2^k, 2^(k+1)]; jeden obrót na oktawę, czerwony punkt odciska 0, 1, 2, 4, 8, 16, 32; liczba n odciska się w miejscu φ₂(n).

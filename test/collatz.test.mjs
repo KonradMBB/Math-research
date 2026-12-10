@@ -331,3 +331,13 @@ test('TRIVIAL: spread < 1 and gcd(W,s) = 1 give a star {s/(W mod s)}; gcd > 1 ne
   }
   assert.ok(stars > 20 && comp > 20);
 });
+
+// ---------- intro: the doubling cylinder ----------
+test('doubling cylinder: one turn per octave, every n printed at φ₂(n)', async () => {
+  const R = await import('../js/widgets/roll.js');
+  for (const p of [1, 2, 4, 8, 16, 32]) assert.ok(Math.abs(R.turnsOfX(p) % 1) < 1e-12);
+  for (let n = 1; n <= 200; n++) {
+    assert.ok(Math.abs((R.turnsOfX(n) % 1) - C.phi2(n)) < 1e-12, `n=${n}`);
+    assert.ok(Math.abs(R.xOfTurns(R.turnsOfX(n)) - n) < 1e-9);
+  }
+});
