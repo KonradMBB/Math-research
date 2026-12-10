@@ -123,3 +123,8 @@ Backend, konta, komentarze, analityka, zewnętrzne biblioteki i fonty, tryb ciem
 - Cykl mapy y·x ± z na tarczy jako wielokąt gwiaździsty; 3x−1: cykl 5 = {2/1}, cykl 17 = {7/4}. Te same punkty na wykresie skoku z widżetu F.
 - Tożsamość (Trivial): W = s·{log₂ y} + C, C = Σ log₂(1 ± z/(y·x)).
 - Przegląd w przeglądarce: y = 3, 5, 7, nieparzyste z ≤ 99, oba znaki; udział gwiazd wg długości cyklu, ułamki W/s a ułamki łańcuchowe {log₂ y}.
+
+## 12. Rodzaje cykli, słowo przejść, schody (2026-12-10)
+- Reguła (Trivial): rozrzut s·(max E − min E) < 1 i gcd(W, s) = 1 ⇒ gwiazda {s/(W mod s)}; 1 < gcd < s ⇒ gwiazda złożona.
+- Widżet G pokazuje rodzaj cyklu i słowo przejść (zrównoważone / nie); przegląd liczy 4 rodzaje.
+- Panel „Staircase”: W/s każdego cyklu 3x + c, |c| ≤ 999, kolor = rodzaj.

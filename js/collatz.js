@@ -430,3 +430,39 @@ export function convergents(t, count = 8) {
   }
   return out;
 }
+
+/** Cyclic balance of a 0/1 word: every two factors of the same length differ by at most one 1. */
+export function isBalanced(w) {
+  const n = w.length, d = w.concat(w);
+  for (let L = 1; L < n; L++) {
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < L; k++) s += d[i + k]; if (s < mn) mn = s; if (s > mx) mx = s; }
+    if (mx - mn > 1) return false;
+  }
+  return true;
+}
+
+/**
+ * Why a cycle is or is not a star. On the logarithmic dial μ = log2(1+φ) the step is a rotation by log2 y
+ * plus the correction δ = log2(1 ± z/(y·x)). Write μ_i = μ_0 + i·W/s + E_i; spread = s·(max E − min E).
+ * If gcd(W, s) = 1 and spread < 1, the points sit in distinct slots of width 1/s, so the cycle is the star {s/(W mod s)}.
+ * If 1 < gcd(W, s) = d < s and spread < 1, it is a compound star: d interleaved polygons (checked, not proved: never a single star).
+ * If s divides W all points share one slot and only the corrections decide the order.
+ * Also returns the wrap word: 1 where the hand passes twelve.
+ */
+export function cycleClass(cycle, y, sz) {
+  const info = cycleStar(cycle, y, sz), s = info.s;
+  const dl = cycle.map((x) => Math.log2(1 + sz / (y * x)));
+  const C = dl.reduce((u, v) => u + v, 0);
+  let D = 0; const E = [];
+  for (let i = 0; i < s; i++) { E.push(D - (i * C) / s); D += dl[i]; }
+  const spread = s * (Math.max(...E) - Math.min(...E));
+  const d = gcdNum(info.W, s) || s;
+  const wrap = info.phases.map((p, i) => (p + info.jumps[i] >= 1 - 1e-12 ? 1 : 0));
+  let cls;
+  if (s < 4) cls = 'short';
+  else if (spread < 1 && d === 1) cls = 'star';
+  else if (spread < 1 && d < s) cls = 'compound';
+  else cls = info.star ? 'star-wide' : 'scrambled';
+  return { ...info, C, spread, d, wrap, balanced: isBalanced(wrap), cls };
+}

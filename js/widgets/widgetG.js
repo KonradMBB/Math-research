@@ -6,6 +6,7 @@ import { el, nField, select, button } from '../ui.js';
 const gcdB = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 const frE = (f) => { if (f.num === 0n) return '0'; const g = gcdB(f.num, f.den); return `${f.num / g}/${f.den / g}`; };
 const SIGN = (sz) => (sz < 0 ? '−' : '+');
+const CLS = { short: 'short', star: 'star', compound: 'compound star', 'star-wide': 'star by luck', scrambled: 'scrambled' };
 
 /** C = Σ log2(1 + sz/(y·x)) over the cycle; W = s·{log2 y} + C exactly. */
 export const cycleC = (cycle, y, sz) => cycle.reduce((u, x) => u + Math.log2(1 + sz / (y * x)), 0);
@@ -29,8 +30,8 @@ export function initG(host) {
     cycles = M.findCycles(y, sign * z, limit).filter((c) => c.primitive);
     cs.innerHTML = '';
     cycles.forEach((c, i) => {
-      const info = M.cycleStar(c.cycle, y, sign * z);
-      cs.append(el('option', { value: i }, `from ${c.cycle[0]} · ${info.s} odd · ${info.star ? 'star' : 'not a star'}`));
+      const info = M.cycleClass(c.cycle, y, sign * z);
+      cs.append(el('option', { value: i }, `from ${c.cycle[0]} · ${info.s} odd · ${CLS[info.cls]}`));
     });
     // default: the longest star, else the longest cycle
     let best = 0;
@@ -42,20 +43,26 @@ export function initG(host) {
   function show() {
     const sz = sign * z, map = `${y}x ${SIGN(sz)} ${z}`;
     if (!cycles.length) { cur = null; read.innerHTML = `<p>No cycle of ${map} found from odd starts ≤ ${limit} (orbits are cut above 2<sup>50</sup> or after 2000 steps).</p>`; st.draw(); return; }
-    const c = cycles[pick].cycle, info = M.cycleStar(c, y, sign * z);
+    const c = cycles[pick].cycle, info = M.cycleClass(c, y, sign * z);
     cur = { c, info };
     const C = cycleC(c, y, sz), fl = Math.log2(y) - Math.floor(Math.log2(y));
     const rows = c.map((x, i) => {
       const j = M.phaseJumpExact(BigInt(x), y, sz);
       return `<tr><td>${x}</td><td>${x.toString(2)}</td><td>${frE(j.from)}</td><td>${frE(j)}</td><td>${info.rank[i]}</td></tr>`;
     }).join('');
-    const verdict = info.s < 4
-      ? `with ${info.s} point${info.s > 1 ? 's' : ''} every cycle is a star, so this says nothing`
-      : info.star ? `<b>regular star {${info.s}/${info.p}}</b>: every step moves ${info.p} places in the order around the dial`
-        : `<b>not a star</b>: steps in the order around the dial are ${info.steps.join(', ')} places`;
+    const sp = `spread = ${info.spread.toFixed(3)}`;
+    const verdict = {
+      short: `with ${info.s} point${info.s > 1 ? 's' : ''} every cycle is a star, so this says nothing`,
+      star: `<b>regular star {${info.s}/${info.p}}</b>: every step moves ${info.p} places around the dial. Guaranteed, since gcd(W, s) = 1 and ${sp} &lt; 1`,
+      compound: `<b>compound star</b>: gcd(W, s) = ${info.d}, so the points form ${info.d} interleaved polygons of ${info.s / info.d} points (${sp} &lt; 1). Steps around the dial: ${info.steps.join(', ')} places`,
+      'star-wide': `<b>regular star {${info.s}/${info.p}}</b>, but only by luck: the corrections are large (${sp} ≥ 1)`,
+      scrambled: `<b>not a star</b>: the corrections are too large (${sp} ≥ 1). Steps around the dial: ${info.steps.join(', ')} places`,
+    }[info.cls];
+    const wrapTxt = `<p>Wrap word (1 = the hand passes twelve): <b>${info.wrap.join('')}</b>, ${info.balanced ? 'balanced (a Christoffel word up to rotation)' : 'not balanced'}.</p>`;
     read.innerHTML =
       `<p><b>${map}, cycle from ${c[0]}</b>: s = ${info.s} odd numbers, W = ${info.W} turns, W/s = ${(info.W / info.s).toFixed(4)}; ${verdict}.${info.Wfwd !== info.W ? ` (The forward jumps add up to only ${info.Wfwd}: some step here is a whole turn or more, which the dial cannot show.)` : ''}</p>
        <p class="check">✓ W = s·{log₂${y}} + C: ${info.s}·${fl.toFixed(4)} + (${C.toFixed(4)}) = ${(info.s * fl + C).toFixed(6)}, where C = Σ log₂(1 ${SIGN(sz)} ${z}/(${y}x)) over the cycle.</p>
+       ${wrapTxt}
        <div class="jumplist"><table><thead><tr><th>x</th><th>binary</th><th>phase φ</th><th>jump</th><th>place on dial</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     st.draw();
   }
@@ -110,8 +117,8 @@ export function survey(zmax = 99, limit = 2001) {
   for (const y of [3, 5, 7]) for (let z = 1; z <= zmax; z += 2) for (const sg of [1, -1]) {
     for (const { cycle, primitive } of M.findCycles(y, sg * z, limit)) {
       if (!primitive) continue;
-      const c = M.cycleStar(cycle, y, sg * z);
-      out.push({ y, sz: sg * z, min: cycle[0], s: c.s, W: c.W, star: c.star, steps: c.steps, C: cycleC(cycle, y, sg * z) });
+      const c = M.cycleClass(cycle, y, sg * z);
+      out.push({ y, sz: sg * z, min: cycle[0], s: c.s, W: c.W, star: c.star, steps: c.steps, C: c.C, cls: c.cls, balanced: c.balanced });
     }
   }
   return out;
@@ -136,12 +143,60 @@ export function initSurvey(host) {
       const ys = big.filter((r) => r.y === y);
       return `<tr><td>${y}</td><td>${fl.toFixed(4)}</td><td>${conv.slice(0, 5).join(', ')}</td><td>${top}</td><td>${ys.filter((r) => r.star).length}/${ys.length}</td></tr>`;
     }).join('');
-    const near = big.filter((r) => !r.star && r.steps.length === 3 && r.steps[2] - r.steps[0] === 2).length;
-    const smallC = big.filter((r) => Math.abs(r.C) < 0.3), bigC = big.filter((r) => Math.abs(r.C) >= 0.3);
+    const clsRows = ['star', 'compound', 'star-wide', 'scrambled'].map((k) => {
+      const g = big.filter((r) => r.cls === k);
+      return `<tr><td>${CLS[k]}</td><td>${g.length}</td><td>${g.filter((r) => r.balanced).length}</td></tr>`;
+    }).join('');
     read.innerHTML = `<p><b>${all.length} primitive cycles</b> (y = 3, 5, 7; odd z ≤ 99; both signs; odd starts ≤ 2001). Cycles with 2 or 3 points are always stars, so the counts below use the ${big.length} cycles with s ≥ 4.</p>
       <div class="split"><div class="jumplist"><table><thead><tr><th>s</th><th>cycles</th><th>stars</th><th>share</th></tr></thead><tbody>${sRows}</tbody></table></div>
-      <div><p>Stars become rare as cycles get longer. ${near} of the non-stars are <i>near stars</i>: their steps are p−1, p, p+1.</p>
-      <p>Small total correction helps but does not decide: |C| &lt; 0.3 gives ${smallC.filter((r) => r.star).length}/${smallC.length} stars, |C| ≥ 0.3 gives ${bigC.filter((r) => r.star).length}/${bigC.length}.</p></div></div>
+      <div><p>Stars become rare as cycles get longer. The four kinds (see the card above):</p>
+      <div class="jumplist"><table><thead><tr><th>kind</th><th>cycles</th><th>balanced wrap word</th></tr></thead><tbody>${clsRows}</tbody></table></div>
+      <p>Every star has a balanced wrap word; a balanced word alone does not make a star.</p></div></div>
       <div class="jumplist"><table><thead><tr><th>y</th><th>{log₂y}</th><th>convergents</th><th>most common W/s (bold = convergent)</th><th>stars, s ≥ 4</th></tr></thead><tbody>${yRows}</tbody></table></div>`;
   }
+}
+
+/** Devil's staircase: W/s of every primitive cycle of 3x + c, for odd c with |c| ≤ cmax. */
+export function staircase(cmax = 999, limit = 1001) {
+  const out = [];
+  for (let c = -cmax; c <= cmax; c += 2) {
+    for (const { cycle, primitive } of M.findCycles(3, c, limit)) {
+      if (!primitive) continue;
+      const k = M.cycleClass(cycle, 3, c);
+      out.push({ c, min: cycle[0], s: k.s, W: k.W, cls: k.cls });
+    }
+  }
+  return out;
+}
+
+const KCOL = { short: COL.scribeDim, star: COL.amber, compound: COL.sky, 'star-wide': COL.red, scrambled: 'rgba(232,237,244,0.55)' };
+
+export function initStair(host) {
+  const read = el('div', { class: 'readout' });
+  const stage = el('div', { class: 'stage' });
+  let data = null;
+  const btn = button('▶ Compute 3x + c for odd c, |c| ≤ 999 (about a second)', () => { btn.disabled = true; read.textContent = 'computing…'; setTimeout(() => { data = staircase(); btn.disabled = false; st.draw(); summary(); }, 30); }, 'primary');
+  host.append(el('div', { class: 'controls' }, btn), stage, read);
+  const st = makeCanvas(stage, { aspect: (w) => (w < NARROW ? 1.1 : 0.45), maxH: 520, minH: 260, label: 'W/s of every cycle of 3x + c against c' });
+  function summary() {
+    const n = (k) => data.filter((r) => r.cls === k).length;
+    read.innerHTML = `<p><b>${data.length} primitive cycles</b> of 3x + c for odd c, |c| ≤ 999 (odd starts ≤ 1001, so long or high cycles can be missed). Sultanow's preprint lists 1296 for |c| ≤ 1000 under a different search rule (parity words up to length 66), so the counts need not agree.</p>
+      <p>Kinds: <span style="color:${KCOL.star}">● star ${n('star')}</span> · <span style="color:${KCOL.compound}">● compound star ${n('compound')}</span> · <span style="color:${KCOL['star-wide']}">● star by luck ${n('star-wide')}</span> · <span style="color:${KCOL.scrambled}">● scrambled ${n('scrambled')}</span> · <span style="color:${KCOL.short}">● 1 to 3 points ${n('short')}</span></p>
+      <p>The dashed line is log₂3 − 1 ≈ 0.585, the rotation of 3x alone. Cycles of 3x + c with c &gt; 0 sit above it (C &gt; 0), cycles with c &lt; 0 below it.</p>`;
+  }
+  st.draw = () => {
+    const { ctx, w, h } = st; if (!w) return;
+    plate(ctx, w, h);
+    if (!data) { label(ctx, 'press the button above', w / 2, h / 2, { align: 'center', color: COL.scribeDim }); return; }
+    const big = data.filter((r) => r.s >= 2);
+    const ymax = Math.min(1.5, Math.max(1, ...big.map((r) => r.W / r.s)));
+    const { X, Y } = frame(ctx, 44, 24, w - 60, h - 58, { xmin: -1000, xmax: 1000, ymin: 0, ymax, xlab: 'c in 3x + c' });
+    label(ctx, 'W/s (turns per step)', 44, 16, { size: 10, color: COL.scribeDim });
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = COL.scribe; ctx.beginPath();
+    ctx.moveTo(X(-1000), Y(Math.log2(3) - 1)); ctx.lineTo(X(1000), Y(Math.log2(3) - 1)); ctx.stroke(); ctx.restore();
+    for (const k of ['short', 'scrambled', 'compound', 'star-wide', 'star']) {
+      ctx.fillStyle = KCOL[k];
+      for (const r of big) if (r.cls === k) { const v = r.W / r.s; if (v <= ymax) { ctx.beginPath(); ctx.arc(X(r.c), Y(v), k === 'star' ? 2.6 : 2, 0, 6.2832); ctx.fill(); } }
+    }
+  };
 }
