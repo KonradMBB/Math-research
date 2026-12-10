@@ -1,4 +1,5 @@
 // Intro animation: a cylinder rolls along the number line and doubles its size at 2, 4, 8, …
+// The cylinder is drawn at a fixed size; at each doubling the number line shrinks by half instead.
 // Its circumference is 1 on [0, 2] and 2^k on [2^k, 2^(k+1)], so it makes one turn per octave and
 // 0, 1, 2, 4, 8, 16, 32 are all printed by the same point of the rim. Every integer n is printed at
 // the angle φ₂(n) of the binary clock.
@@ -7,6 +8,7 @@ import { el, button, slider, onVisible } from '../ui.js';
 import * as M from '../collatz.js';
 
 const TMAX = 6; // turns: x runs 0 … 32
+const SHRINK_MS = 900;
 /** Position x on the number line after T turns. */
 export function xOfTurns(T) {
   if (T <= 1) return T;
@@ -23,8 +25,8 @@ export function turnsOfX(x) {
 const circ = (x) => (x < 2 ? 1 : 2 ** Math.floor(Math.log2(x) + 1e-12));
 
 export function initRoll(host) {
-  let T = 0, raf = 0, last = 0;
-  const sl = slider('turns', 0, TMAX * 1000, 0, (v) => { stop(); T = v / 1000; st.draw(); });
+  let T = 0, raf = 0, last = 0, zoom = 1, shrink = null; // zoom > 1 while the line is shrinking
+  const sl = slider('turns', 0, TMAX * 1000, 0, (v) => { stop(); shrink = null; zoom = 1; T = v / 1000; st.draw(); });
   const play = button('▶ Roll', () => (raf ? stop() : start()), 'primary');
   const again = button('↺ Restart', () => { T = 0; sl.set(0); start(); });
   const stage = el('div', { class: 'stage' });
@@ -37,7 +39,16 @@ export function initRoll(host) {
     if (T >= TMAX) { T = 0; }
     play.textContent = '❚❚ Pause'; last = 0;
     const tick = (t) => {
-      if (last) T = Math.min(TMAX, T + (t - last) / 1000 * 0.22);
+      if (shrink) {
+        // the cylinder stands still while the line shrinks to half its scale
+        const p = Math.min(1, (t - shrink) / SHRINK_MS), e = p * p * (3 - 2 * p);
+        zoom = 2 ** (1 - e);
+        if (p >= 1) { shrink = null; zoom = 1; }
+      } else if (last) {
+        const next = Math.min(TMAX, T + (t - last) / 1000 * 0.22);
+        const k = Math.floor(next + 1e-9);
+        if (k > Math.floor(T + 1e-9) && k >= 2 && k < TMAX) { T = k; shrink = t; zoom = 2; } else T = next;
+      }
       last = t; sl.set(Math.round(T * 1000)); st.draw();
       if (T >= TMAX) { stop(); return; }
       raf = requestAnimationFrame(tick);
@@ -50,10 +61,8 @@ export function initRoll(host) {
     plate(ctx, w, h);
     const x = xOfTurns(T);
     sl.querySelector('output').textContent = T.toFixed(2);
-    const Rmax = Math.min(h * 0.32, w < 560 ? w * 0.27 : w * 0.16);
-    const S0 = (TAU * Rmax) / 1;            // pixels per unit while the circumference is 1
-    const scale = x <= 1 ? S0 / 2 : S0 / x; // zoom out smoothly so the cylinder stays on screen
-    const R = (circ(x) * scale) / TAU;
+    const R = Math.min(h * 0.3, w < 560 ? w * 0.22 : w * 0.13); // fixed size
+    const scale = (TAU * R) / circ(x) * zoom;                    // pixels per unit: halves at every doubling
     const gy = h * 0.8, cx = w * 0.42, cy = gy - R;
     const X = (u) => cx + (u - x) * scale;
     // number line
