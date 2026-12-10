@@ -312,3 +312,22 @@ test('TRIVIAL: every cycle makes W = s·{log2 y} + C turns', () => {
 test('convergents of log2 3 − 1', () => {
   assert.deepEqual(C.convergents(Math.log2(3) - 1, 6), [[0, 1], [1, 1], [1, 2], [3, 5], [7, 12], [24, 41]]);
 });
+
+test('cycle kinds: 3x−1 from 17 is a guaranteed star with wrap word 0101011; 3x+59 from 133 is a compound star', () => {
+  const a = C.cycleClass([17, 25, 37, 55, 41, 61, 91], 3, -1);
+  assert.equal(a.cls, 'star'); assert.equal(a.wrap.join(''), '0101011'); assert.ok(a.balanced);
+  const b = C.cycleClass(C.findCycles(3, 59, 2001).find((c) => c.cycle[0] === 133).cycle, 3, 59);
+  assert.deepEqual([b.cls, b.d, b.s, b.W], ['compound', 2, 6, 4]);
+});
+
+test('TRIVIAL: spread < 1 and gcd(W,s) = 1 give a star {s/(W mod s)}; gcd > 1 never does; stars have balanced wrap words', () => {
+  let stars = 0, comp = 0;
+  for (let c = -999; c <= 999; c += 2) for (const { cycle, primitive } of C.findCycles(3, c, 1001)) {
+    if (!primitive) continue;
+    const k = C.cycleClass(cycle, 3, c);
+    if (k.cls === 'star') { stars++; assert.ok(k.star && k.p === ((k.W % k.s) + k.s) % k.s, `3x+${c} from ${cycle[0]}`); }
+    if (k.cls === 'compound') { comp++; assert.ok(!k.star, `3x+${c} from ${cycle[0]}`); }
+    if (k.star && k.W === k.Wfwd) assert.ok(k.balanced, `3x+${c} from ${cycle[0]}`);
+  }
+  assert.ok(stars > 20 && comp > 20);
+});
