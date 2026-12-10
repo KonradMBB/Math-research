@@ -240,3 +240,50 @@ test('Sun: BigInt fallback agrees with Number path; sunBatch matches oddPath', (
   }
   assert.equal(C.oddPath(27).route, 2); // 27 enters via 35 → 53 → 5
 });
+
+// ---------- widget F: phase jump of y·x ± z ----------
+
+test('phase jump of 3x+1 at x = 3 is exactly 3/4 (1/2 → 1/4)', () => {
+  const j = C.phaseJumpExact(3n, 3, 1);
+  assert.equal(j.t, 10n);
+  assert.deepEqual([j.from.num, j.from.den, j.num, j.den], [1n, 2n, 3n, 4n]);
+  assert.equal(C.phaseJumpExact(1n, 1, -1), null); // 1·1 − 1 = 0 has no phase
+});
+
+test('TRIVIAL: lines for y = 3 are (1+φ)/2 and (3−φ)/4', () => {
+  for (let a = 0; a < 1; a += 0.01) {
+    const want = a < 1 / 3 ? (1 + a) / 2 : (3 - a) / 4;
+    assert.ok(Math.abs(C.jumpLineAt(3, a) - want) < 1e-12, `a=${a}`);
+  }
+});
+
+test('TRIVIAL: jumpLines cover [0,1) with values in [0,1), two pieces unless y is a power of 2', () => {
+  for (let y = 1; y <= 300; y++) {
+    const L = C.jumpLines(y);
+    assert.equal(L[0].a0, 0); assert.equal(L.at(-1).a1, 1);
+    for (let i = 0; i + 1 < L.length; i++) assert.ok(Math.abs(L[i].a1 - L[i + 1].a0) < 1e-15);
+    assert.equal(L.length, (y & (y - 1)) === 0 ? 1 : 2, `y=${y}`);
+    for (let a = 0; a < 1; a += 0.0137) { const v = C.jumpLineAt(y, a); assert.ok(v > -1e-12 && v < 1, `y=${y} a=${a}`); }
+  }
+});
+
+test('TRIVIAL: without ±z the jump lies exactly on the line; with ±z within z/2^k (mod 1)', () => {
+  for (const y of [3, 5, 7, 9, 11, 13, 6, 12, 101]) {
+    for (let x = 1; x < 3000; x += 2) {
+      const a = C.phi2Num(x);
+      assert.ok(Math.abs(C.phaseJumpNum(x, y, 0) - C.jumpLineAt(y, a)) < 1e-9, `y=${y} x=${x}`);
+    }
+    for (const sz of [1, -1, 5, -7]) for (let x = 2 ** 20 + 1; x < 2 ** 20 + 4000; x += 2) {
+      let d = Math.abs(C.phaseJumpNum(x, y, sz) - C.jumpLineAt(y, C.phi2Num(x)));
+      d = Math.min(d, 1 - d);
+      assert.ok(d <= Math.abs(sz) / 2 ** 20 + 1e-12, `y=${y} z=${sz} x=${x} d=${d}`);
+    }
+  }
+});
+
+test('exact and float phase jumps agree', () => {
+  for (const [y, sz] of [[3, 1], [3, -1], [5, 1], [7, 3], [2, 1]]) for (let x = 1; x < 2000; x += 2) {
+    const e = C.phaseJumpExact(BigInt(x), y, sz); if (!e) continue;
+    assert.ok(Math.abs(C.toFloat(e.num, e.den) - C.phaseJumpNum(x, y, sz)) < 1e-12);
+  }
+});
