@@ -20,3 +20,11 @@ View locally (ES modules do not load from `file://`):
     python3 -m http.server 8000   # then open http://localhost:8000
 
 An amateur exploration, made with the help of an AI assistant.
+
+## Cache busting
+
+GitHub Pages lets browsers keep JS and CSS for 10 minutes. Every import, the script tag, the stylesheet and the worker URL carry `?v=<version>`. After changing any JS or CSS, bump the version everywhere:
+
+```
+grep -rl "?v=OLD" index.html js | xargs sed -i "s/?v=OLD/?v=NEW/g"
+```

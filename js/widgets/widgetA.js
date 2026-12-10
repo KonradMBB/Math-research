@@ -1,7 +1,7 @@
-import * as M from '../collatz.js';
-import { makeCanvas, plate, COL, label, fmt } from '../draw.js';
-import { el, nField, slider, animator, short, f4, button } from '../ui.js';
-import { trajData, drawTrajDial } from './common.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, COL, label, fmt } from '../draw.js?v=20261210b';
+import { el, nField, slider, animator, short, f4, button } from '../ui.js?v=20261210b';
+import { trajData, drawTrajDial } from './common.js?v=20261210b';
 
 const MAX_ROWS = 800;
 

@@ -1,7 +1,7 @@
 // Widget G: cycles of x → y·x ± z as star polygons on the binary clock, and a survey over many maps.
-import * as M from '../collatz.js';
-import { makeCanvas, plate, dial, at, label, frame, dot, COL, dyadicGrid, NARROW } from '../draw.js';
-import { el, nField, select, button } from '../ui.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, dial, at, label, frame, dot, COL, dyadicGrid, NARROW } from '../draw.js?v=20261210b';
+import { el, nField, select, button } from '../ui.js?v=20261210b';
 
 const gcdB = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 const frE = (f) => { if (f.num === 0n) return '0'; const g = gcdB(f.num, f.den); return `${f.num / g}/${f.den / g}`; };

@@ -1,7 +1,7 @@
-import * as M from '../collatz.js';
-import { makeCanvas, plate, dial, at, dot, label, COL, triadicGrid, frame, pairLayout, pairAspect, pairMaxH } from '../draw.js';
-import { el, nField, slider, animator, short, f4 } from '../ui.js';
-import { trajData, drawTrajDial } from './common.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, dial, at, dot, label, COL, triadicGrid, frame, pairLayout, pairAspect, pairMaxH } from '../draw.js?v=20261210b';
+import { el, nField, slider, animator, short, f4 } from '../ui.js?v=20261210b';
+import { trajData, drawTrajDial } from './common.js?v=20261210b';
 
 export function initB(host) {
   let d, p3, leads, tor, corr, step, mag = 0;

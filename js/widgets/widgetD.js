@@ -1,8 +1,8 @@
-import * as M from '../collatz.js';
-import { makeCanvas, plate, dial, at, dot, label, COL } from '../draw.js';
-import { el, nField, slider, animator, button, short, f4 } from '../ui.js';
-import { progressFn } from './common.js';
-import { spiral } from '../draw.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, dial, at, dot, label, COL } from '../draw.js?v=20261210b';
+import { el, nField, slider, animator, button, short, f4 } from '../ui.js?v=20261210b';
+import { progressFn } from './common.js?v=20261210b';
+import { spiral } from '../draw.js?v=20261210b';
 
 const DIRS = [['cw', 'clockwise'], ['ccw', 'counter-clockwise'], ['alt', 'alternate (flip under odd parent)']];
 

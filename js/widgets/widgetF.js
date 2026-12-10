@@ -1,9 +1,9 @@
 // Widget F: the phase jump of a general map x → y·x ± z on the binary clock.
 // Left: one step on the dial (e.g. 3 → 10, from 1/2 to 1/4, jump 3/4).
 // Right: the global picture, jump against phase for all odd x up to N, with the predicted lines.
-import * as M from '../collatz.js';
-import { makeCanvas, plate, dial, at, label, frame, dot, COL, dyadicGrid, TAU, NARROW } from '../draw.js';
-import { el, nField, select, short } from '../ui.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, dial, at, label, frame, dot, COL, dyadicGrid, TAU, NARROW } from '../draw.js?v=20261210b';
+import { el, nField, select, short } from '../ui.js?v=20261210b';
 
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 const fr = (n, d) => { const g = gcd(Math.abs(n), d) || 1; n /= g; d /= g; return d === 1 ? String(n) : `${n}/${d}`; };

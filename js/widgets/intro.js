@@ -1,6 +1,6 @@
-import { makeCanvas } from '../draw.js';
-import { el, nField, slider, animator, onVisible, short, f4 } from '../ui.js';
-import { trajData, drawTrajDial, emptyPlate } from './common.js';
+import { makeCanvas } from '../draw.js?v=20261210b';
+import { el, nField, slider, animator, onVisible, short, f4 } from '../ui.js?v=20261210b';
+import { trajData, drawTrajDial, emptyPlate } from './common.js?v=20261210b';
 
 export function initIntro(host) {
   let d = trajData(27n);

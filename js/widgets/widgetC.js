@@ -1,7 +1,7 @@
-import * as M from '../collatz.js';
-import { makeCanvas, plate, label, COL, frame, dyadicGrid, pairLayout, pairAspect, pairMaxH } from '../draw.js';
-import { el, nField, slider, animator, short } from '../ui.js';
-import { trajData, drawTrajDial } from './common.js';
+import * as M from '../collatz.js?v=20261210b';
+import { makeCanvas, plate, label, COL, frame, dyadicGrid, pairLayout, pairAspect, pairMaxH } from '../draw.js?v=20261210b';
+import { el, nField, slider, animator, short } from '../ui.js?v=20261210b';
+import { trajData, drawTrajDial } from './common.js?v=20261210b';
 
 // Gray clock holes: φ_G of all n up to depth 5 is the same dyadic grid, so we reuse it.
 export function initC(host) {

@@ -1,5 +1,5 @@
 // Small DOM helpers for widget controls.
-import { parseN } from './collatz.js';
+import { parseN } from './collatz.js?v=20261210b';
 
 export function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
