@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collatz on the Cylinder</title>
+<meta name="description" content="The 3x+1 map drawn as a hand moving around a clock face. What is known (with sources), what is trivial (with one-line proofs), and open questions you can play with.">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+<header class="top wrap">
+  <div class="kicker">an amateur's notebook · 3x+1</div>
+  <h1>Collatz on the Cylinder<span class="thin">The 3x+1 map drawn as a hand going round a clock face: what is known, what follows straight from the definitions, and what I can't answer.</span></h1>
+  <p>Every statement on this page carries one of three stamps. Nothing here is a new theorem or a new number system. The binary clock below is the ordinary binary mantissa. What I bring is the ordering, the pictures, and some questions.</p>
+  <div class="legend" role="list">
+    <div role="listitem"><span class="tag known">Known</span><span>a result from the literature, with a link.</span></div>
+    <div role="listitem"><span class="tag trivial">Trivial</span><span>follows directly from the definitions; the one-line reason is given.</span></div>
+    <div role="listitem"><span class="tag open">Open</span><span>my observation or question. No proof, sometimes not even a careful test.</span></div>
+  </div>
+</header>
+
+<main>
+<!-- ================= 1 ================= -->
+<section class="wrap" id="intro">
+  <h2><span class="num">01</span>The clock</h2>
+  <div class="claim known">
+    <span class="tag known">Known</span>
+    <p>The Collatz map sends an even <span class="m">x</span> to <span class="m">x/2</span> and an odd <span class="m">x</span> to <span class="m">3x+1</span>. The conjecture, usually credited to Lothar Collatz in the 1930s, says that every positive integer eventually reaches 1. It is still open.</p>
+    <p class="src">J. C. Lagarias, <a href="https://arxiv.org/abs/2111.02635">The 3x+1 problem: an overview</a> (2021, from <i>The Ultimate Challenge</i>, AMS 2010).</p>
+  </div>
+  <p>Write a positive integer as <span class="m">n = 2<sup>k</sup>·(1 + φ)</span> with <span class="m">k = ⌊log₂ n⌋</span> and <span class="m">0 ≤ φ &lt; 1</span>. In other words, <span class="m">φ₂(n) = (n − 2<sup>k</sup>)/2<sup>k</sup></span>: drop the leading binary 1 and read what is left as a binary fraction. It is the mantissa of a floating-point number. Wrap <span class="m">[0, 1)</span> around a circle, with 0 at twelve o'clock and values growing clockwise, and every integer becomes a point on a clock face. I call the result the <i>cylinder</i>, because the scale <span class="m">k</span> is forgotten and only the position on the ring remains.</p>
+  <p>Below, the orbit of 27 (111 steps) runs on that clock. Each step is drawn as a <b>forward</b> arc, <span class="m">jump = (φ<sub>next</sub> − φ) mod 1</span>, and the arcs are laid out like a record groove that moves inward, so you can count how many times the hand goes round. Halving does not move the hand at all; it only shows as a short notch in the groove.</p>
+</section>
+<div class="wide"><div class="plate" id="w-intro"><div class="ptitle">The orbit of n on the binary clock</div></div></div>
+
+<!-- ================= 2 ================= -->
+<section class="wrap" id="known">
+  <h2><span class="num">02</span>What is known</h2>
+  <p>Results I could find in the literature that touch this picture. If I could not find a source for a candidate item, I left it out.</p>
+
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Surveys.</b> Lagarias's 1985 survey is the standard entry point, and his annotated bibliographies cover the literature since 1963.</p>
+    <p class="src">J. C. Lagarias, <i>The 3x+1 problem and its generalizations</i>, Amer. Math. Monthly 92 (1985) 3–23 (<a href="https://web.williams.edu/Mathematics/sjmiller/public_html/1/addcomments/Lagarias_3x+1AndItsGeneralizations.pdf">PDF copy</a>); <a href="https://arxiv.org/abs/math/0309224">The 3x+1 problem: an annotated bibliography (1963–1999)</a>.</p>
+  </div>
+
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>2-adic extension and the shift.</b> The map <span class="m">T(x) = x/2</span> or <span class="m">(3x+1)/2</span> makes sense on the 2-adic integers (binary numbers with infinitely many digits to the left). There it is conjugate to the shift map, “delete the last bit”, through a bijection called the 3x+1 conjugacy map.</p>
+    <p class="src">Lagarias 1985 (above); D. J. Bernstein and J. C. Lagarias, <i>The 3x+1 conjugacy map</i>, Canad. J. Math. 48 (1996) 1154–1169 (<a href="https://dept.math.lsa.umich.edu/~lagarias/doc/bernstein.pdf">PDF</a>).</p>
+  </div>
+
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Parity vectors.</b> For the map <span class="m">T</span>, the pattern of odd and even steps in the first <span class="m">k</span> steps depends only on <span class="m">n mod 2<sup>k</sup></span>. Each of the <span class="m">2<sup>k</sup></span> possible patterns occurs for exactly one residue class. A consequence is that almost every <span class="m">n</span> eventually drops below itself.</p>
+    <p class="src">R. Terras, <a href="https://doi.org/10.4064/aa-30-3-241-252">A stopping time problem on the positive integers</a>, Acta Arith. 30 (1976) 241–252.</p>
+    <p class="why">This matters for the parity tower in widget A. The <b>lowest</b> bits control the first parities, while the clock position <span class="m">φ₂</span> is set by the <b>highest</b> bits.</p>
+  </div>
+
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>The random-walk heuristic.</b> If you look only at the odd numbers in an orbit, each one is on average (geometric mean) <span class="m">3/4</span> of the previous one. So <span class="m">log x</span> drifts by <span class="m">log(3/4) &lt; 0</span> per odd step, which suggests orbits should go down. This is a heuristic, not a proof.</p>
+    <p class="src"><a href="https://en.wikipedia.org/wiki/Collatz_conjecture">Wikipedia: Collatz conjecture</a> (heuristic section); A. Kontorovich and J. C. Lagarias, <a href="https://arxiv.org/abs/0910.1944">Stochastic models for the 3x+1 and 5x+1 problems</a> (2009).</p>
+  </div>
+
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Tao (2019).</b> For any function <span class="m">f</span> that tends to infinity, however slowly, almost every <span class="m">N</span> (in logarithmic density) has an orbit that dips below <span class="m">f(N)</span>: “almost all orbits attain almost bounded values”.</p>
+    <p class="src">T. Tao, <a href="https://arxiv.org/abs/1909.03562">Almost all orbits of the Collatz map attain almost bounded values</a>, Forum Math. Pi 10 (2022) e12.</p>
+  </div>
+
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Benford's law.</b> For most starting values, the leading digits of 3x+1 iterates approximately follow Benford's law. Equivalently, <span class="m">{log x}</span> is close to uniformly distributed mod 1, which is the horizontal coordinate of the torus in widget B.</p>
+    <p class="src">A. V. Kontorovich and S. J. Miller, <a href="https://arxiv.org/abs/math/0412003">Benford's law, values of L-functions and the 3x+1 problem</a>, Acta Arith. 120 (2005) 269–297; J. C. Lagarias and K. Soundararajan, <a href="https://arxiv.org/abs/math/0509175">Benford's law for the 3x+1 function</a>, J. London Math. Soc. 74 (2006) 289–303.</p>
+  </div>
+
+  <h3>Where else points get inserted into a circle</h3>
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Stern–Brocot and Minkowski's ?(x).</b> The Stern–Brocot tree inserts the mediant <span class="m">(a+c)/(b+d)</span> between neighbouring fractions. Minkowski's question-mark function sends rationals to dyadic rationals, and it carries this tree onto the tree of binary midpoints: exactly the insertion order of the binary clock.</p>
+    <p class="src"><a href="https://en.wikipedia.org/wiki/Minkowski%27s_question-mark_function">Wikipedia: Minkowski's question-mark function</a>.</p>
+  </div>
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Van der Corput sequence.</b> <span class="m">0, 1/2, 1/4, 3/4, 1/8, 5/8, 3/8, 7/8, …</span> is obtained by reversing the binary digits of <span class="m">n</span> behind the point. It visits the same dyadic points as the binary clock, in a different order: the clock reads the digits of <span class="m">n − 2<sup>k</sup></span> forwards, van der Corput reads the digits of <span class="m">n</span> backwards.</p>
+    <p class="src">J. G. van der Corput, Verteilungsfunktionen I, Proc. Akad. Amsterdam 38 (1935) 813–821; <a href="https://en.wikipedia.org/wiki/Van_der_Corput_sequence">Wikipedia: Van der Corput sequence</a>.</p>
+  </div>
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Three-gap theorem.</b> The points <span class="m">{α}, {2α}, …, {Nα}</span> cut the circle into arcs of at most three different lengths. Steinhaus conjectured it; Sós, Surányi and Świerczkowski proved it in the 1950s. The 3x+1 step on the torus (widget B) is a rotation by <span class="m">log₂3</span> plus a small correction.</p>
+    <p class="src"><a href="https://en.wikipedia.org/wiki/Three-gap_theorem">Wikipedia: Three-gap theorem</a>.</p>
+  </div>
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Gray code and the tent map.</b> The tent map and the doubling map have the same binary symbolic dynamics, and the Gray code (each digit XOR-ed with its neighbour) translates one coding into the other. Widget C's “reversed hands” clock is this Gray code applied to the mantissa.</p>
+    <p class="src">See e.g. <a href="https://arxiv.org/abs/0812.2331">Estimation of the control parameter from symbolic sequences: unimodal maps with variable critical point</a> (arXiv:0812.2331), which identifies the orbit codes of unimodal maps with Gray codes; <a href="https://en.wikipedia.org/wiki/Dyadic_transformation">Wikipedia: Dyadic transformation</a> (tent map as a factor of the doubling map).</p>
+  </div>
+  <div class="claim known"><span class="tag known">Known</span>
+    <p><b>Odometers.</b> Adding 1 with carries in a fixed base, or in a mixed base <span class="m">d₁, d₂, …</span>, is the “odometer” or adding machine, a standard object in dynamics. Widget D's clock builder is a mixed-base numbering of this kind.</p>
+    <p class="src">T. Downarowicz, Survey of odometers and Toeplitz flows, Contemp. Math. 385 (2005) 7–38; T. Downarowicz and S. Kasjan, <a href="https://arxiv.org/abs/1502.02307">Odometers and Toeplitz systems revisited in the context of Sarnak's conjecture</a> (2015).</p>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="wrap" id="trivial">
+  <h2><span class="num">03</span>What is trivial</h2>
+  <p>These follow from the definitions in a line. Each is checked by the automated tests in the repository, on hundreds of values including 30-digit numbers.</p>
+
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><span class="m">φ₂(2n) = φ₂(n)</span>. On the binary clock, halving is invisible.</p>
+    <p class="why"><span class="m">2n = 2<sup>k+1</sup>(1+φ)</span>: same φ, one more power of two.</p>
+  </div>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p>Ternary clock: <span class="m">k₃ = ⌊log₃ n⌋</span>, <span class="m">φ₃(n) = frac(n/3<sup>k₃</sup>)</span>, i.e. drop the first ternary digit. Then <span class="m">φ₃(3n) = φ₃(n)</span> and <span class="m">φ₃(3n+1) = φ₃(n) + 1/3<sup>k₃+1</sup></span>. On the ternary clock, <span class="m">3x+1</span> hardly moves the point, while halving turns it.</p>
+    <p class="why"><span class="m">(3n+1)/3<sup>k₃+1</sup> = n/3<sup>k₃</sup> + 1/3<sup>k₃+1</sup></span>, and the small addition never pushes the first digit over to the next value.</p>
+    <p>The first ternary digit is 1 or 2, so each point on this clock carries two labels: 4 and 7 both sit at four o'clock. The pictures show the two as separate rings.</p>
+  </div>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>Collatz is a conflict between two clocks.</b> Each clock is blind to one half of the dynamics: the binary clock sees only the 3x+1 steps, the ternary clock (almost) only the halvings.</p>
+    <p class="why">The two lines above.</p>
+  </div>
+</section>
+<div class="wide"><div class="plate" id="w-blind"><div class="ptitle">Two blind spots: n, 2n, 3n, 3n+1 on both clocks</div></div></div>
+<section class="wrap">
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>Odd numbers drill new holes.</b> Numbers with <span class="m">k</span> binary digits after the leading 1 sit at the points <span class="m">t/2<sup>k</sup></span>. The odd ones land on points that did not exist before (odd <span class="m">t</span>); the even ones land on old points. So the order 1, 3, 5, 7, 9, … is the order in which the clock face gets drilled: 1 at twelve, 3 at six, 5 at three, 7 at nine, 9 at 1/8, …</p>
+    <p class="why"><span class="m">n = 2<sup>k</sup> + t</span>; the fraction <span class="m">t/2<sup>k</sup></span> is already in lowest terms exactly when <span class="m">t</span>, and so <span class="m">n</span>, is odd.</p>
+    <p>The partial sums <span class="m">1/2 + 1/4 + … + 1/2<sup>k</sup> = (2<sup>k</sup> − 1)/2<sup>k</sup> = φ₂(2<sup>k+1</sup> − 1)</span> are the positions of 3, 7, 15, 31, …, which creep up on twelve o'clock from the left.</p>
+  </div>
+</section>
+<div class="wide"><div class="plate" id="w-insert"><div class="ptitle">Inserting points: n = 1, 2, 3, …</div></div></div>
+<section class="wrap">
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>The torus.</b> Put <span class="m">n</span> at <span class="m">({log₂ n}, {log₃ n})</span> on the unit square with opposite sides glued. A step <span class="m">x → 3x+1</span> moves by the constant vector <span class="m">(log₂3, 1) mod 1</span> plus a correction <span class="m">log(1 + 1/(3x))</span> in each coordinate (of size about <span class="m">1/(3x ln 2)</span>). A step <span class="m">x → x/2</span> moves by exactly <span class="m">(−1, −log₃2) ≡ (0, −log₃2) mod 1</span>.</p>
+    <p class="why"><span class="m">log(3x+1) = log 3 + log x + log(1 + 1/(3x))</span>.</p>
+    <p>Summing along an orbit that ends at 1, the corrections add up to exactly <span class="m">E − O·log₂3 − log₂ n</span>, where <span class="m">O</span> and <span class="m">E</span> count the odd and even steps.</p>
+  </div>
+
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>The winding “invariant”.</b> Starting phase plus the sum of all jumps is an integer, for every orbit that reaches 1.</p>
+    <p class="why">Each jump is <span class="m">φ<sub>i+1</sub> − φ<sub>i</sub></span> up to an integer, so the sum telescopes to <span class="m">φ(1) − φ(n) = −φ(n)</span> up to an integer. This holds for any orientation of the clock and any rule for choosing the jump, so it cannot tell clocks apart.</p>
+  </div>
+  <div class="claim trivial"><span class="tag trivial">Trivial</span>
+    <p><b>Which integer it is.</b> With forward jumps, the winding number is <span class="m">W = E − O − k₂(n)</span>.</p>
+    <p class="why">A <span class="m">3x+1</span> step adds 1 or 2 binary digits and wraps past twelve exactly when it adds 2: the phase changes by <span class="m">(x+1)/2<sup>k+1</sup> &gt; 0</span> or by <span class="m">(1−x)/2<sup>k+2</sup> &lt; 0</span>. Halving removes one digit and does not move the hand. Counting digits from <span class="m">k₂(n)</span> down to 0 gives <span class="m">k₂(n) + O + W − E = 0</span>.</p>
+    <p>So on the ordinary clock the number of turns is digit bookkeeping. Widget C asks whether the same is true on the Gray clock.</p>
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="wrap" id="playground">
+  <h2><span class="num">04</span>Playground</h2>
+  <p>Everything below is <span class="tag open">Open</span> or experimental. Every widget accepts any positive integer; you can type <span class="m">1e6</span>, <span class="m">2^64+1</span> or a 40-digit number, and exact arithmetic (BigInt) is used throughout. Ranges are capped so the browser stays responsive.</p>
+  <h3>A. Cylinder and parity tower</h3>
+</section>
+<div class="wide">
+  <div class="plate" id="w-a"><div class="ptitle"><span class="tag open">Open</span> Cylinder: jumps and the winding counter</div></div>
+  <div class="plate" data-tower><div class="ptitle"><span class="tag open">Open</span> Parity tower: x = φ₂(start), y = step, light = odd step</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p>The groove winds inward; the number of turns is <span class="m">W</span>, and the two green lines check it against the exact identity and the formula <span class="m">E − O − k₂</span>.</p>
+      <p>In the tower over one octave (1024–2047), the bottom rows are periodic: row <span class="m">s</span> repeats with period at most <span class="m">2<sup>s+1</sup></span>, by the same reasoning as Terras's theorem (each step uses up at most one low bit). Higher up, the pattern dissolves into noise.</p></div>
+    <div class="q"><h4>Open question</h4>
+      <p>At what height does the visible order break down, and is that height the same for every octave (try 65536–69631)? Are there columns, i.e. bands of φ₂, whose towers stay systematically short or tall?</p></div>
+  </div>
+</div>
+
+<section class="wrap"><h3>B. Two clocks and the torus</h3>
+  <p>The same orbit on both clocks at once, and its path on the torus. Each 3x+1 step is drawn as the constant vector, with the “+1” correction drawn in red at the tip and magnified, since it is far too small to see otherwise.</p>
+</section>
+<div class="wide">
+  <div class="plate" id="w-b"><div class="ptitle"><span class="tag open">Open</span> Binary clock, ternary clock, torus</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p>When the binary hand moves (3x+1), the ternary hand barely twitches; when the ternary hand moves (÷2), the binary one stands still. On the torus, the path is a lattice walk built from two fixed vectors, plus red corrections that shrink as <span class="m">x</span> grows.</p>
+      <p>The correction is an explicit function of <span class="m">x</span>, so its chart is just the orbit's altitude upside down. The green line checks that the corrections add up exactly as the trivial identity says.</p></div>
+    <div class="q"><h4>Open question</h4>
+      <p>Is there structure in <b>where</b> the corrections occur relative to the lattice of constant vectors, for example in which positions on the torus the large corrections cluster, beyond what the altitude of the orbit already explains?</p></div>
+  </div>
+</div>
+
+<section class="wrap"><h3>C. Gray clock (reversed hands)</h3>
+  <p><span class="m">φ_G(n) = gray(n − 2<sup>k</sup>)/2<sup>k</sup></span>, where <span class="m">gray(t) = t XOR (t &gt;&gt; 1)</span>. This numbers the right half of every arc from the far end. Here the jumps are signed: the shortest turn, in <span class="m">(−1/2, 1/2]</span>.</p>
+</section>
+<div class="wide">
+  <div class="plate" id="w-c"><div class="ptitle"><span class="tag open">Open</span> Ordinary vs Gray clock, signed winding</div></div>
+  <div class="plate" data-range><div class="ptitle"><span class="tag open">Open</span> Over a range of n: winding numbers and R</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p>The invariant passes for 100% of cases on both clocks. That is the telescoping argument, not a discovery. The interesting number is <span class="m">W_G</span>. It is small and usually negative. For <span class="m">n ≤ 10<sup>5</sup></span> it tracks the number of odd steps closely (roughly <span class="m">W_G ≈ −0.09·O</span>, correlation about −0.89), but it is not a function of <span class="m">O</span>: orbits with 20 odd steps have <span class="m">W_G</span> anywhere from −3 to 0.</p>
+      <p><b>R</b>, working definition: for each odd step, <span class="m">R = Δφ/(1 − φ)</span>, minus the slope of the line from <span class="m">(φ, Δφ)</span> to <span class="m">(1, 0)</span>. On the ordinary clock all points fall on two lines, <span class="m">Δφ ≈ (1+φ)/2</span> and <span class="m">Δφ ≈ (3−φ)/4</span>. That follows from the computation in section 03, so it is trivial; it is not a family of lines through <span class="m">(1, 0)</span>.</p></div>
+    <div class="q"><h4>Open questions</h4>
+      <p>Is there a digit-bookkeeping formula for the Gray winding number <span class="m">W_G</span>, like <span class="m">W = E − O − k₂</span> on the ordinary clock? What sets the slope near −0.09, and what decides the spread around it?</p>
+      <p>The author's original R(n) was meant to explain why lines joining points of different 3x−1 cycles pass through <span class="m">(1, 0)</span>. The working definition above does not reproduce that, so the exact definition is still to be written down. Treat this panel as a placeholder.</p></div>
+  </div>
+</div>
+
+<section class="wrap"><h3>D. Clock builder</h3>
+  <p>Build your own clock level by level. At each level, choose how many points to insert into every arc (1 point makes 2 parts, 2 points make 3 parts) and in which direction the new slots are numbered. Numbers then fill the clock level by level: with level sizes <span class="m">B₀ = 1</span>, <span class="m">B_L = d₁⋯d_L</span>, the numbers <span class="m">B_L ≤ n &lt; B_{L+1}</span> are placed at <span class="m">((n − B_L) mod B_L)/B_L</span>, written in the mixed base and with digits reversed where the direction says so. Several passes over the same level appear as rings. The presets reproduce the binary, ternary and Gray clocks exactly; the tests check this.</p>
+</section>
+<div class="wide">
+  <div class="plate" id="w-d"><div class="ptitle"><span class="tag open">Open</span> Clock builder</div></div>
+  <div class="look">
+    <div><h4>What to look at</h4>
+      <p>Press “Build points” to watch the order in which the holes are drilled, then look at the 3x+1 orbit in this numbering. The panel on the left tests which multiplications leave every position unchanged.</p>
+      <p><b>A caution.</b> With complete freedom in the rules, this system can describe almost anything, so a single pretty picture means little. The interesting rules are the ones that cannot see some operation: the rule 2-3-2-3 is blind to ×6, the binary rule to ×2, the ternary rule to ×3.</p></div>
+    <div class="q"><h4>Open question</h4>
+      <p>Which rules are blind to which multiplications, and is there a rule under which the 3x+1 step itself becomes (almost) invisible while halving stays visible, the ternary clock's trick, but with different trade-offs?</p></div>
+  </div>
+</div>
+
+<!-- ================= 5 ================= -->
+<section class="wrap" id="questions">
+  <h2><span class="num">05</span>Open questions</h2>
+  <ol class="questions">
+    <li><span class="tag open">Open</span> <b>Order in the tower.</b> At what height does the periodic pattern at the bottom of the parity tower dissolve, and does that height depend on the octave? (Widget A.)</li>
+    <li><span class="tag open">Open</span> <b>Structure of the corrections.</b> Beyond the exact sum identity and their dependence on the size of <span class="m">x</span>, do the 3x+1 corrections on the torus land in a structured way? (Widget B.)</li>
+    <li><span class="tag open">Open</span> <b>Gray winding number.</b> Is there a closed formula for <span class="m">W_G</span> in terms of the parity sequence, as there is for the ordinary clock? Empirically <span class="m">W_G ≈ −0.09·O</span> with a spread of a few units (n ≤ 10<sup>5</sup>). (Widget C.)</li>
+    <li><span class="tag open">Open</span> <b>R(n).</b> Pin down the definition that makes lines through <span class="m">(1, 0)</span> appear for 3x−1 cycles, and say whether it survives the change of orientation to the Gray clock. (Widget C; the current panel uses a working definition that does not show the effect.)</li>
+    <li><span class="tag open">Open</span> <b>Blind clocks.</b> Classify mixed-base rules by the multiplications they cannot see. (Widget D.)</li>
+    <li class="unverified"><span class="tag open">Open</span> <b>Farey/Stern–Brocot neighbours and 3x−1 basins: preliminary anti-correlation, decisive test pending.</b> In earlier private experiments, numbers that are Farey/Stern–Brocot neighbours seemed less likely than chance to fall into the same 3x−1 cycle. <b>Unverified:</b> no controlled test yet, no numbers on this page, could be an artefact of how the neighbours were chosen.</li>
+  </ol>
+</section>
+</main>
+
+<!-- ================= 6 ================= -->
+<footer class="wrap">
+  <p><b>Code.</b> Everything on this page is static HTML, CSS and JavaScript, computed in your browser; there is no server and no tracking. The source and the tests (<span class="m">node --test</span>) are in the repository: <a href="https://github.com/KonradMBB/Math-research">github.com/KonradMBB/Math-research</a>.</p>
+  <p><b>Experiment.</b> Fork it, change a definition, break a widget. If you find a pattern, or a reference I missed for something labelled Open, please tell me, and I will relabel it.</p>
+  <p><b>Who made this.</b> An amateur exploration by someone who is not a professional mathematician, written and coded with the help of an AI assistant. The stamps are the point: when in doubt, trust the sources, not this page.</p>
+</footer>
+</body>
+</html>
